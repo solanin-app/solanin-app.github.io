@@ -1,0 +1,256 @@
+/* からだ日誌（仮）の web のページ（サポート・プライバシーポリシー・利用規約）
+   外の読み込みは使わない（書体は iPhone・パソコンにある物）。色はアプリに合わせる。 */
+
+:root {
+  --ji: #F8F5EE;        /* 地 */
+  --moji: #2B2F33;      /* 字 */
+  --usui: #6B6558;      /* 薄い字 */
+  --ao: #2F6E96;        /* 見出し・リンク */
+  --kon: #12324B;       /* 海の紺（頭の帯） */
+  --sen: #E3DCCD;       /* 細い線 */
+  --kami: #FFFFFF;      /* カードの紙 */
+  --mitei-ji: #FFF0B3;  /* 【未定】の地 */
+  --mitei-sen: #C79A00;
+  --mitei-moji: #5A4300;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ji);
+  color: var(--moji);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Noto Sans JP", "Yu Gothic", "Meiryo", "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+a { color: var(--ao); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+
+/* 頭の帯 */
+.obi {
+  background: var(--kon);
+  color: #fff;
+}
+.obi-naka {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 14px 16px 0;
+}
+.app-mei {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+.app-mei a { color: #fff; text-decoration: none; }
+.app-mei .kari {
+  font-size: 13px;
+  font-weight: 400;
+  color: #C9D8E4;
+  margin-left: 4px;
+  display: inline-block;
+  white-space: nowrap;
+}
+.nabi {
+  display: flex;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.nabi li { flex: 1 1 0; min-width: 0; }
+.nabi a {
+  display: block;
+  padding: 8px 4px 10px;
+  color: #DCE7EF;
+  text-decoration: none;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.3;
+  border-bottom: 3px solid transparent;
+}
+.nabi a small { display: block; font-size: 11px; color: #9FB6C8; }
+.nabi a[aria-current="page"] {
+  color: #fff;
+  font-weight: 700;
+  border-bottom-color: #8CC4E6;
+}
+
+/* 中身 */
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px 16px 40px;
+}
+
+.kotoba-kae {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--usui);
+}
+.kotoba-kae a { font-weight: 700; padding: 4px 2px; }
+
+.shitagaki {
+  margin: 0 0 20px;
+  padding: 10px 12px;
+  border: 1px dashed var(--mitei-sen);
+  border-radius: 10px;
+  background: #FFF8DB;
+  color: var(--mitei-moji);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.mitei {
+  display: inline;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--mitei-ji);
+  box-shadow: inset 0 0 0 1px var(--mitei-sen);
+  color: var(--mitei-moji);
+  font-weight: 700;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+section.kotoba {
+  margin: 0 0 32px;
+}
+section.kotoba + section.kotoba {
+  padding-top: 28px;
+  border-top: 2px solid var(--sen);
+}
+
+h1 {
+  margin: 4px 0 8px;
+  font-size: 24px;
+  line-height: 1.4;
+  color: var(--kon);
+}
+h2 {
+  margin: 32px 0 8px;
+  font-size: 19px;
+  line-height: 1.45;
+  color: var(--ao);
+}
+h3 {
+  margin: 22px 0 4px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--moji);
+}
+p { margin: 0 0 12px; }
+.usui, .hidzuke { color: var(--usui); font-size: 14px; }
+
+ol, ul { margin: 0 0 12px; padding-left: 1.6em; }
+li { margin: 0 0 6px; }
+li > ul { margin-top: 6px; }
+
+.shoukai {
+  margin: 0 0 20px;
+  padding: 16px;
+  background: var(--kami);
+  border-radius: 16px;
+  border: 1px solid var(--sen);
+}
+.shoukai p:last-child { margin-bottom: 0; }
+
+.faq {
+  margin: 0 0 12px;
+  padding: 4px 16px 8px;
+  background: var(--kami);
+  border-radius: 16px;
+  border: 1px solid var(--sen);
+}
+.faq h3 { margin-top: 14px; color: var(--ao); }
+.faq p:last-child, .faq ul:last-child { margin-bottom: 6px; }
+
+.toiawase {
+  padding: 16px;
+  background: var(--kami);
+  border-radius: 16px;
+  border: 1px solid var(--sen);
+}
+
+.michi {
+  font-weight: 700;
+}
+
+/* 表（スマホでは1行ずつのカードにする） */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 16px;
+  font-size: 15px;
+  line-height: 1.6;
+  background: var(--kami);
+}
+th, td {
+  padding: 10px 12px;
+  border: 1px solid var(--sen);
+  text-align: left;
+  vertical-align: top;
+}
+th { background: #EFE9DC; font-weight: 700; }
+
+@media (max-width: 600px) {
+  table, thead, tbody, tr, th, td { display: block; width: 100%; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  table { background: none; }
+  tr {
+    margin: 0 0 12px;
+    background: var(--kami);
+    border: 1px solid var(--sen);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  td { border: 0; border-top: 1px solid var(--sen); padding: 8px 12px; }
+  td:first-child { border-top: 0; font-weight: 700; background: #EFE9DC; }
+  td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    color: var(--usui);
+    font-weight: 400;
+  }
+}
+
+.jouhou {
+  list-style: none;
+  padding-left: 0;
+}
+
+.fuzoku { margin-top: 24px; }
+
+/* 足もと */
+.ashimoto {
+  border-top: 1px solid var(--sen);
+  color: var(--usui);
+  font-size: 14px;
+}
+.ashimoto-naka {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px 16px 32px;
+}
+.ashimoto ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+}
+.ashimoto li { margin: 0; }
