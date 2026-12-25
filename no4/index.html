@@ -223,7 +223,7 @@ dialog label{font-size:14px;font-weight:700}
 <h2 id="dHowH">乗り方</h2>
 <ol>
 <li>船が、今放送中のYouTubeライブを選んで回ります。</li>
-<li>1つの配信を20秒見たら、8秒の投票です。「もっと見る」を押すと、20秒延長します。押さなければ、次へ行きます。</li>
+<li>1つの配信を40秒見たら、8秒の投票です。「もっと見る」を押すと、20秒延長します。押さなければ、次へ行きます。</li>
 <li>延長は2回まで。2回延長した配信は「完走」です。</li>
 <li>乗船すると、音も出ます。止めたいときは、上の「音を消す」を押してください（次に乗るときもおぼえています）。ブラウザに止められて音なしで始まったときは、「音を出す」を押してください。</li>
 <li>流せない配信や、終わった配信は、自動で飛ばします。</li>
@@ -255,7 +255,7 @@ const $=i=>document.getElementById(i),mix=a=>a.map(v=>[Math.random(),v]).sort((p
 
 /* 時間の決まり（秒）。船は20分ごとの定期便で、毎時0分・20分・40分に港に着く（SLOT）。
    港に着くまで2分を切っていたら、次の便に乗る（LATE）。LEN は、乗ってから港に着くまでの秒 */
-const MOVE=3,SEE=20,VOTE=8,EXT=20,MAXEXT=2,ADWAIT=35,SLOT=12e5,LATE=12e4;
+const MOVE=3,SEE=40,VOTE=8,EXT=20,MAXEXT=2,ADWAIT=35,SLOT=12e5,LATE=12e4;
 let LEN=1200;
 const arrival=now=>{let end=Math.ceil((now+1)/SLOT)*SLOT;if(end-now<LATE)end+=SLOT;return end};
 
