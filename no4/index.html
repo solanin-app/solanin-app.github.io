@@ -227,6 +227,7 @@ dialog label{font-size:14px;font-weight:700}
 <li>延長は2回まで。2回延長した配信は「完走」です。</li>
 <li>はじめは音が出ません。上の「音を出す」を押してください。</li>
 <li>流せない配信や、終わった配信は、自動で飛ばします。</li>
+<li>配信の前に、YouTubeの広告が流れることがあります。広告はYouTubeが出す物で、船からは消せません。</li>
 <li>配信の題名か「降りる」を押すと、YouTubeでその配信が開きます。</li>
 <li>コメントは配信者には届きません。「足あと」としてこの端末にだけ残り、同じチャンネルにまた来たときに出ます（30日で消えます）。乱暴な言葉とリンクは送れません。</li>
 <li>船は20分ごとの定期便です。毎時0分・20分・40分に港に着いて、航海は終わりです。途中で乗っても、途中で降りても大丈夫です。港に着くまで2分を切っているときは、次の便に乗ります。</li>
@@ -342,15 +343,21 @@ return`　調べ：${out.join('／')}`};
 const nextLive=async()=>{const a=s;for(;;){while(a.ids.length){const ask=a.ids.splice(0,5),got=await look(ask);a.n.gone+=ask.length-got.length;
 const v=got.filter(v=>!DEAD.has(v.id)&&!(Date.now()-BEEN.get(v.id)<36e5));if(v.length){a.ids.unshift(...v.slice(1).map(o=>o.id));return v[0]}}
 if(a.end||a.more>=EXTRA)return null;a.more++;a.ids=await stockUp(true,a.f)}};
+/* 見ている間に、次の港を先に決めておく（移動の待ちを短くするため）。港に入る直前に、その1本だけもう一度確かめる */
+const scout=()=>{if(!s||s.end||s.sc||LEN-s.t<SEE+VOTE)return;s.sc=nextLive();s.sc.catch(()=>{})};
+const pickNext=async()=>{const a=s,p=a.sc;a.sc=null;if(p){const v=await p.catch(()=>undefined);if(v===null)return null;if(v){const[w]=await look([v.id]);if(w)return w;a.n.gone++}}return nextLive()};
 
 /* ---------- YouTubeの公式の再生画面（IFrame Player API）。上には何も重ねない ---------- */
 let yt=null,ytUp;const ytReady=new Promise(r=>ytUp=r);window.onYouTubeIframeAPIReady=()=>ytUp();
 const play=id=>{$('cv').hidden=true;$('yt').hidden=false;if(yt){if(yt.loadVideoById)yt.loadVideoById(id);return}
 yt=new YT.Player('ytp',{width:'100%',height:'100%',videoId:id,playerVars:{autoplay:1,mute:1,playsinline:1,controls:1,rel:0,origin:location.origin},events:{
 onReady:e=>{e.target.mute();e.target.playVideo()},
-onStateChange:e=>{if(!s||s.end)return;if(e.data===1&&s.ph==='load')arrive();else if(e.data===0&&(s.ph==='see'||s.ph==='vote'||s.ph==='load'))skip('配信が終わったので、次へ向かいます')},
+onStateChange:e=>{if(!s||s.end)return;trace(e.data);if(e.data===1&&s.ph==='load')arrive();else if(e.data===0&&(s.ph==='see'||s.ph==='vote'||s.ph==='load'))skip('配信が終わったので、次へ向かいます')},
 onError:()=>{if(s&&!s.end&&(s.ph==='load'||s.ph==='see'||s.ph==='vote'))skip('この配信はここでは流せません。次へ向かいます')},
 onAutoplayBlocked:()=>{if(s&&s.ph==='load'){s.wait=45;$('q').textContent='映像の再生ボタンを押してください'}}}})};
+/* 調べ用：配信ごとに、再生画面の知らせ（何秒目に何が来たか）と、映像の時計の進みを書きとめる。広告の間に数えはじめていないかを見る。はじめの8本だけ */
+const trace=d=>{const t=s.dbg[s.dbg.length-1];if(t&&s.dbg.length<=8&&t.e.length<12)t.e.push(`${d}@${((performance.now()-t.at)/1000).toFixed(1)}`)};
+const vclock=k=>{try{const c=yt?.getCurrentTime?.();if(c!=null)trace(`${k}秒後の時計${c.toFixed(0)}`)}catch{}};
 const hush=()=>{try{yt?.stopVideo?.()}catch{}$('yt').hidden=true;$('cv').hidden=false};
 const sndUi=()=>{let m=true;try{if(yt?.isMuted)m=yt.isMuted()}catch{}$('snd').textContent=m?'音を出す':'音を消す'};
 
@@ -388,12 +395,13 @@ if(!(s.ph==='load'&&s.wait>20))$('q').textContent=on?(s.my==null?'投票中。�
 const r=Math.max(0,Math.ceil((on?VOTE:e?EXT:SEE)-s.pt));$('sec').textContent=on?`あと${r}秒`:s.ph==='see'?(e>=MAXEXT?`完走まで${r}秒`:`投票まで${r}秒`):''};
 /* 海へ出て、次の港をさがす */
 const sail=()=>{if(LEN-s.t<MOVE+6)return dock();hush();s.ph='move';s.pt=0;s.q=[];s.my=null;s.v0=null;s.now=null;s.nx=undefined;s.wait=12;head();bar();
-const a=s;nextLive().then(v=>{if(s===a&&!a.end){a.nx=v;head()}},e=>{if(s===a)dock(e.message)})};
+const a=s;pickNext().then(v=>{if(s===a&&!a.end){a.nx=v;head()}},e=>{if(s===a)dock(e.message)})};
 /* 港に入る：再生画面を読みこむ。再生が始まったら arrive、始まらなければ skip */
-const enter=()=>{s.v0=s.nx;s.ph='load';s.pt=0;head();bar();play(s.v0.id)};
+const enter=()=>{s.v0=s.nx;s.ph='load';s.pt=0;head();bar();s.dbg.push({at:performance.now(),e:[]});play(s.v0.id)};
 const arrive=()=>{const v=s.v0;s.ph='see';s.pt=0;s.q=[];s.my=null;s.n.ok++;BEEN.set(v.id,Date.now());tag(v.id,e=>e.b=Date.now());s.now={id:v.id,n:v.n,ch:v.ch,cid:v.cid,ext:0,done:false,cut:false,com:0,x:s.t};s.log.push(s.now);head();way();
 line('sys','',`${s.log.length}番目の港「${v.n}」に入港しました`);
 for(const o of foots().filter(o=>o.c===v.cid).slice(-3))line('foot',`あなたの足あと（${ago(o.at)}）`,o.t);
+at(6,scout);at(1,()=>vclock(1));at(15,()=>vclock(15));
 if(s.log.length===1)at(4,()=>capt(`${SEE}秒見たら投票です。もっと見るか、次へ行くかを決めます。`));
 else if(LEN-s.t<SEE+VOTE)at(4,()=>capt('まもなく終点の港です。ここが最後の寄り道になります。'));
 bar()};
@@ -428,7 +436,7 @@ if(!window.YT?.Player){const t=document.createElement('script');t.src='https://w
 catch(e){$('kbox').hidden=false;$('set').disabled=false;return tell(e.message==='Failed to fetch'?'つながりませんでした。電波を確かめてください。':e.message)}
 $('set').disabled=false;tell('');keep();gate();
 const began=Date.now(),end=arrival(began);LEN=(end-began)/1000;
-s={t:0,pt:0,ui:0,sk:1,ph:'move',q:[],log:[],ids,more:Math.max(0,f.calls-1),f,left:false,my:null,now:null,v0:null,nx:undefined,wait:12,end:false,lastSend:-9e9,footTold:false,began,lang:L,n:{ok:0,ng:0,cut:0,gone:0}};
+s={t:0,pt:0,ui:0,sk:1,ph:'move',q:[],log:[],ids,more:Math.max(0,f.calls-1),f,left:false,my:null,now:null,v0:null,nx:undefined,wait:12,end:false,lastSend:-9e9,footTold:false,began,lang:L,sc:null,dbg:[],n:{ok:0,ng:0,cut:0,gone:0}};
 deck();$('log').textContent='';$('warn').textContent='';$('msg').value='';$('bub').hidden=true;sndUi();show('sail');
 line('sys','',`${st.me.n}さんが乗船しました。今、乗客はあなただけです`);
 line('sys','',`この便は${hm(end)}に港に着きます。${LANG[L].name}のライブを回ります`);
@@ -461,7 +469,7 @@ li('nFind',`${f.calls}回`,'仕入れ（検索）：','ref'),...(f.log.length?[l
 $('seen').replaceChildren(...g.map(l=>{const e=document.createElement('li'),a=document.createElement('a'),sm=document.createElement('small'),em=document.createElement('em');a.href=yurl(l.id);a.target='_blank';a.rel='noopener';a.textContent=l.n;sm.textContent=`${l.ch}・コメント${l.com}件`;em.textContent=mark(l);e.append(a,sm,em);return e}));
 for(const k of['pic','hold','copy','seenH'])$(k).hidden=!has;$('shareTxt').hidden=true;
 /* これまでの航海に足す（題名や人数は残さない。数だけ） */
-const old=load('log');save('log',[...(Array.isArray(old)?old:[]),{at:s.began,min:Math.round(Math.min(s.t,LEN)/6)/10,left:s.left?1:0,lang:s.lang,ok:n.ok,ng:n.ng,cut:n.cut,gone:n.gone,fin:done,calls:f.calls,got:f.got,pass:f.pass,off:f.off,stock:f.stock,how:f.log}].slice(-30));hist();
+const old=load('log');save('log',[...(Array.isArray(old)?old:[]).map(({dbg,...o})=>o),{dbg:s.dbg.slice(0,8).map((t,i)=>`${i+1}) ${t.e.join(' ')}`).join('　'),at:s.began,min:Math.round(Math.min(s.t,LEN)/6)/10,left:s.left?1:0,lang:s.lang,ok:n.ok,ng:n.ng,cut:n.cut,gone:n.gone,fin:done,calls:f.calls,got:f.got,pass:f.pass,off:f.off,stock:f.stock,how:f.log}].slice(-30));hist();
 if(has){$('pic').removeAttribute('src');record(g,done)}$('fin').focus({preventScroll:true})};
 
 /* ---------- 話す（40文字まで、2秒に1回まで、リンクと決めた言葉は送れない） ---------- */
@@ -497,7 +505,7 @@ const gate=()=>{nextUi();$('who').textContent=`「${st.me.n}」として乗り�
 /* これまでの航海：写して貼れる文にする。新しい順 */
 const stamp=t=>{const d=new Date(t),z=v=>String(v).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
 const hist=()=>{const a=load('log'),v=Array.isArray(a)?a.filter(o=>o&&typeof o.at==='number'):[];$('hist').hidden=!v.length;
-$('histTxt').textContent=v.slice().reverse().map(o=>`${stamp(o.at)}　${o.calls==null?`${o.len}分の航海`:`20分の定期便（${o.min}分乗船${o.left?'・途中で下船':''}）　${LANG[o.lang]?.name||''}のライブ`}　流せた${o.ok}本　流せなかった${o.ng}本（${pct(o)}%）　途中で終わった${o.cut}本　確認で終わっていた${o.gone}本　完走${o.fin}本${o.calls==null?'':`　仕入れ${o.calls}回　見つかった${o.got}本　通った${o.pass}本　言葉ちがい${o.off}本　倉庫${o.stock}本${o.how?.length?`　検索ごと：${o.how.join('／')}`:''}`}`).join('\n');$('histCopy').textContent='これまでの航海を写す'};
+$('histTxt').textContent=v.slice().reverse().map(o=>`${stamp(o.at)}　${o.calls==null?`${o.len}分の航海`:`20分の定期便（${o.min}分乗船${o.left?'・途中で下船':''}）　${LANG[o.lang]?.name||''}のライブ`}　流せた${o.ok}本　流せなかった${o.ng}本（${pct(o)}%）　途中で終わった${o.cut}本　確認で終わっていた${o.gone}本　完走${o.fin}本${o.calls==null?'':`　仕入れ${o.calls}回　見つかった${o.got}本　通った${o.pass}本　言葉ちがい${o.off}本　倉庫${o.stock}本${o.how?.length?`　検索ごと：${o.how.join('／')}`:''}`}`).join('\n')+(v.length&&v[v.length-1].dbg?`\n調べ用（いちばん新しい航海）：${v[v.length-1].dbg}`:'');$('histCopy').textContent='これまでの航海を写す'};
 $('histCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('histTxt').textContent);$('histCopy').textContent='写しました'}catch{$('histCopy').textContent='上の文を長押しで写してください'}};
 $('board').onsubmit=e=>{e.preventDefault();start()};
 $('langs').onchange=keep;
