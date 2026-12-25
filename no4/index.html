@@ -304,7 +304,7 @@ const look=async ids=>(await raw(ids)).filter(v=>okay(v)&&tongue(v)).map(slim);
    題名などは持たない。24時間確かめていない物は捨てる。多くても300本 */
 const CAP=300,EXTRA=2;
 const shelf=()=>{const a=load('stock'),o=a&&typeof a==='object'&&a[L]&&typeof a[L]==='object'?a[L]:{};
-return{slot:+o.slot||0,how:+o.how||0,words:Array.isArray(o.words)?o.words.filter(w=>LANG[L].words.includes(w)):[],list:Array.isArray(o.list)?o.list.filter(e=>e&&typeof e.id==='string'&&Date.now()-e.ok<864e5):[]}};
+return{slot:+o.slot||0,how:o.safe===SAFE?+o.how||0:0,safe:SAFE,words:Array.isArray(o.words)?o.words.filter(w=>LANG[L].words.includes(w)):[],list:Array.isArray(o.list)?o.list.filter(e=>e&&typeof e.id==='string'&&Date.now()-e.ok<864e5):[]}};
 const put=sh=>{const a=load('stock');save('stock',{...(a&&typeof a==='object'&&!Array.isArray(a)?a:{}),[L]:sh})};
 const tag=(id,fn)=>{const sh=shelf(),e=sh.list.find(e=>e.id===id);if(e){fn(e,sh);put(sh)}};
 /* 仕入れ。f は、この航海の仕入れの数（港に出す）。
@@ -312,7 +312,7 @@ const tag=(id,fn)=>{const sh=shelf(),e=sh.list.find(e=>e.id===id);if(e){fn(e,sh)
    more が真：航海の途中で候補を使い切ったとき。検索を1回足す（1回の航海で2回まで）。
    検索は、16個の言葉から4個を「または」でつないで1回。ひとまわりするまで、同じ言葉は使わない。
    使える配信が1本も無いときだけ、探し方（HOW）を変えて足す。乗船のときに足した分も、2回までの中に数える。
-   うまくいった探し方は、言葉がひとまわりするまでおぼえておく。f.log は、検索ごとの本数（港と乗船口に出す） */
+   うまくいった探し方は、言葉がひとまわりするまでおぼえておく（きわどさの設定を変えたら忘れる）。f.log は、検索ごとの本数（港と乗船口に出す） */
 /* きわどさの設定。厳しい（strict）だと、ライブの検索が0本になる（本物で3回とも0本だった）。年齢制限の配信は、ふるいで落とす */
 const SAFE='moderate';
 const HOW=['4語','1語','1語・国と言葉の指定なし'];
