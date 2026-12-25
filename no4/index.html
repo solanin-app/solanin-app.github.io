@@ -225,7 +225,7 @@ dialog label{font-size:14px;font-weight:700}
 <li>船が、今放送中のYouTubeライブを選んで回ります。</li>
 <li>1つの配信を20秒見たら、8秒の投票です。「もっと見る」を押すと、20秒延長します。押さなければ、次へ行きます。</li>
 <li>延長は2回まで。2回延長した配信は「完走」です。</li>
-<li>はじめは音が出ません。上の「音を出す」を押してください。</li>
+<li>乗船すると、音も出ます。止めたいときは、上の「音を消す」を押してください（次に乗るときもおぼえています）。ブラウザに止められて音なしで始まったときは、「音を出す」を押してください。</li>
 <li>流せない配信や、終わった配信は、自動で飛ばします。</li>
 <li>配信の前に、YouTubeの広告が流れることがあります。広告はYouTubeが出す物で、船からは消せません。</li>
 <li>配信の題名か「降りる」を押すと、YouTubeでその配信が開きます。</li>
@@ -255,7 +255,7 @@ const $=i=>document.getElementById(i),mix=a=>a.map(v=>[Math.random(),v]).sort((p
 
 /* 時間の決まり（秒）。船は20分ごとの定期便で、毎時0分・20分・40分に港に着く（SLOT）。
    港に着くまで2分を切っていたら、次の便に乗る（LATE）。LEN は、乗ってから港に着くまでの秒 */
-const MOVE=3,SEE=20,VOTE=8,EXT=20,MAXEXT=2,SLOT=12e5,LATE=12e4;
+const MOVE=3,SEE=20,VOTE=8,EXT=20,MAXEXT=2,ADWAIT=35,SLOT=12e5,LATE=12e4;
 let LEN=1200;
 const arrival=now=>{let end=Math.ceil((now+1)/SLOT)*SLOT;if(end-now<LATE)end+=SLOT;return end};
 
@@ -348,18 +348,27 @@ const scout=()=>{if(!s||s.end||s.sc||LEN-s.t<SEE+VOTE)return;s.sc=nextLive();s.s
 const pickNext=async()=>{const a=s,p=a.sc;a.sc=null;if(p){const v=await p.catch(()=>undefined);if(v===null)return null;if(v){const[w]=await look([v.id]);if(w)return w;a.n.gone++}}return nextLive()};
 
 /* ---------- YouTubeの公式の再生画面（IFrame Player API）。上には何も重ねない ---------- */
-let yt=null,ytUp;const ytReady=new Promise(r=>ytUp=r);window.onYouTubeIframeAPIReady=()=>ytUp();
+let yt=null,ytUp;/* 音：snd=好み（端末におぼえる。はじめは音あり） on=今音が出ているか */
+let snd=load('me')?.snd!==false,on=snd,sndAt=-9e9;const ytReady=new Promise(r=>ytUp=r);window.onYouTubeIframeAPIReady=()=>ytUp();
 const play=id=>{$('cv').hidden=true;$('yt').hidden=false;if(yt){if(yt.loadVideoById)yt.loadVideoById(id);return}
-yt=new YT.Player('ytp',{width:'100%',height:'100%',videoId:id,playerVars:{autoplay:1,mute:1,playsinline:1,controls:1,rel:0,origin:location.origin},events:{
-onReady:e=>{e.target.mute();e.target.playVideo()},
-onStateChange:e=>{if(!s||s.end)return;trace(e.data);if(e.data===1&&s.ph==='load')arrive();else if(e.data===0&&(s.ph==='see'||s.ph==='vote'||s.ph==='load'))skip('配信が終わったので、次へ向かいます')},
+yt=new YT.Player('ytp',{width:'100%',height:'100%',videoId:id,playerVars:{autoplay:1,mute:on?0:1,playsinline:1,controls:1,rel:0,origin:location.origin},events:{
+onReady:e=>{setSnd(on);e.target.playVideo()},
+onStateChange:e=>{if(!s||s.end)return;trace(e.data);
+/* 広告の間は「まだ始まっていない（-1）」のまま待たされる。広告の途中で飛ばさないよう、長く待つ */
+if(s.ph==='load'&&(e.data===-1||e.data===3))s.wait=Math.max(s.wait,ADWAIT);
+if(e.data===1&&s.ph==='load')arrive();else if(e.data===0&&(s.ph==='see'||s.ph==='vote'||s.ph==='load'))skip('配信が終わったので、次へ向かいます')},
 onError:()=>{if(s&&!s.end&&(s.ph==='load'||s.ph==='see'||s.ph==='vote'))skip('この配信はここでは流せません。次へ向かいます')},
-onAutoplayBlocked:()=>{if(s&&s.ph==='load'){s.wait=45;$('q').textContent='映像の再生ボタンを押してください'}}}})};
+onAutoplayBlocked:()=>{if(s&&s.ph==='load'){
+/* ブラウザに音を止められたら、音なしで始める */
+if(on){setSnd(false);yt?.playVideo?.();return note('ブラウザに音を止められたので、音なしで始めます。上の「音を出す」を押すと、音が出ます')}
+s.wait=45;$('q').textContent='映像の再生ボタンを押してください'}}}})};
 /* 調べ用：配信ごとに、再生画面の知らせ（何秒目に何が来たか）と、映像の時計の進みを書きとめる。広告の間に数えはじめていないかを見る。はじめの8本だけ */
 const trace=d=>{const t=s.dbg[s.dbg.length-1];if(t&&s.dbg.length<=8&&t.e.length<12)t.e.push(`${d}@${((performance.now()-t.at)/1000).toFixed(1)}`)};
 const vclock=k=>{try{const c=yt?.getCurrentTime?.();if(c!=null)trace(`${k}秒後の時計${c.toFixed(0)}`)}catch{}};
 const hush=()=>{try{yt?.stopVideo?.()}catch{}$('yt').hidden=true;$('cv').hidden=false};
-const sndUi=()=>{let m=true;try{if(yt?.isMuted)m=yt.isMuted()}catch{}$('snd').textContent=m?'音を出す':'音を消す'};
+/* 再生画面の方で音を変えたときも、ボタンの字を合わせる（変えた直後は、返事が古いことがあるので待つ） */
+const sndUi=()=>{try{if(yt?.isMuted&&s&&!s.end&&s.ph!=='move'&&performance.now()-sndAt>1500)on=!yt.isMuted()}catch{}$('snd').textContent=on?'音を消す':'音を出す'};
+const setSnd=v=>{on=v;sndAt=performance.now();try{if(yt?.mute){if(v){yt.unMute();yt.setVolume(60)}else yt.mute()}}catch{}sndUi()};
 
 /* ---------- 足あと：自分のコメントを、端末にだけ30日残す。同じチャンネルにまた来たときに出す ---------- */
 const DAY=864e5,KEEP=30*DAY;
@@ -391,7 +400,7 @@ const clock=()=>{const r=Math.max(0,Math.ceil(LEN-s.t));$('left').textContent=`�
 const way=()=>{$('way').innerHTML='<i></i>'+s.log.map(l=>`<b class="${l.done?'fin':''}" style="left:${Math.min(100,l.x/LEN*100)}%"></b>`).join('')+SHIPICON;clock()};
 const bar=()=>{const on=s.ph==='vote',e=s.now?s.now.ext:0;$('two').hidden=!on;$('chips').hidden=on;
 if(on)for(const k of[0,1]){const b=$('v'+k);b.style.setProperty('--w',(s.my===k?100:0)+'%');b.setAttribute('aria-pressed',String(s.my===k))}
-if(!(s.ph==='load'&&s.wait>20))$('q').textContent=on?(s.my==null?'投票中。あなたが決めます':s.my?'あなたの1票：もっと見る':'あなたの1票：次へ行く'):s.ph==='move'?'次の港へ移動中':s.ph==='load'?'配信を読みこんでいます':e===0?'ひとりで見ています':e<MAXEXT?`延長中（${e}回目）`:'最後の延長です';
+if(!(s.ph==='load'&&s.wait>ADWAIT))$('q').textContent=on?(s.my==null?'投票中。あなたが決めます':s.my?'あなたの1票：もっと見る':'あなたの1票：次へ行く'):s.ph==='move'?'次の港へ移動中':s.ph==='load'?(s.pt>3&&s.wait===ADWAIT?'始まるのを待っています（広告のことも）':'配信を読みこんでいます'):e===0?'ひとりで見ています':e<MAXEXT?`延長中（${e}回目）`:'最後の延長です';
 const r=Math.max(0,Math.ceil((on?VOTE:e?EXT:SEE)-s.pt));$('sec').textContent=on?`あと${r}秒`:s.ph==='see'?(e>=MAXEXT?`完走まで${r}秒`:`投票まで${r}秒`):''};
 /* 海へ出て、次の港をさがす */
 const sail=()=>{if(LEN-s.t<MOVE+6)return dock();hush();s.ph='move';s.pt=0;s.q=[];s.my=null;s.v0=null;s.now=null;s.nx=undefined;s.wait=12;head();bar();
@@ -424,7 +433,7 @@ else if(s.ph==='load'){if(s.pt>=s.wait)skip('配信がつながらないので�
 else if(s.ph==='see'){if(s.pt>=(s.now.ext?EXT:SEE))endSee()}
 else if(s.pt>=VOTE)endVote();
 if(s.end)return;
-if((s.ui-=d)<=0){s.ui=.2;bar();clock()}
+if((s.ui-=d)<=0){s.ui=.2;bar();clock();sndUi()}
 if(s.ph==='move'&&!(calm&&(s.sk+=d)<1)){s.sk=0;x.save();move(s.pt%3.2,s.nx?s.nx.n:'さがしています',!s.n.ok);x.restore()}};
 const deck=()=>{$('ppl').innerHTML=`<div>${CAPT}<span class="tag">船長</span></div><div class="you">${man(...LOOK[st.me.k])}<span class="tag">あなた</span></div>`};
 const start=async()=>{const tell=t=>$('lite').textContent=t;if(location.protocol==='file:')return tell('このままでは映像が流れません。サイトに置いてから開いてください。');
@@ -437,7 +446,7 @@ catch(e){$('kbox').hidden=false;$('set').disabled=false;return tell(e.message===
 $('set').disabled=false;tell('');keep();gate();
 const began=Date.now(),end=arrival(began);LEN=(end-began)/1000;
 s={t:0,pt:0,ui:0,sk:1,ph:'move',q:[],log:[],ids,more:Math.max(0,f.calls-1),f,left:false,my:null,now:null,v0:null,nx:undefined,wait:12,end:false,lastSend:-9e9,footTold:false,began,lang:L,sc:null,dbg:[],n:{ok:0,ng:0,cut:0,gone:0}};
-deck();$('log').textContent='';$('warn').textContent='';$('msg').value='';$('bub').hidden=true;sndUi();show('sail');
+deck();$('log').textContent='';$('warn').textContent='';$('msg').value='';$('bub').hidden=true;setSnd(snd);show('sail');
 line('sys','',`${st.me.n}さんが乗船しました。今、乗客はあなただけです`);
 line('sys','',`この便は${hm(end)}に港に着きます。${LANG[L].name}のライブを回ります`);
 way();sail();x.save();move(0,'さがしています',true);x.restore();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)};
@@ -488,20 +497,20 @@ $('v1').onclick=()=>{if(s&&s.ph==='vote'){s.my=1;bar()}};
 $('v0').onclick=()=>{if(s&&s.ph==='vote'){s.my=0;bar()}};
 
 /* ---------- 音、降りる、メニュー ---------- */
-$('snd').onclick=()=>{if(!yt?.isMuted)return;if(yt.isMuted()){yt.unMute();yt.setVolume(60)}else yt.mute();sndUi()};
+$('snd').onclick=()=>{snd=!on;setSnd(snd);keep();gate()};
 /* 降りる：YouTubeでその配信が開く。音が二重にならないよう、船の音は消す。船はそのまま進む */
-$('bOff').onclick=()=>{try{yt?.mute?.()}catch{}sndUi()};
+$('bOff').onclick=()=>setSnd(false);
 $('bMenu').onclick=()=>open('dMenu');
 $('mHow').onclick=()=>{$('dMenu').close();open('dHow')};
 $('mOff').onclick=()=>{$('dMenu').close();if(s)s.left=true;dock()};
 
 /* ---------- 乗船口 ---------- */
-const keep=()=>save('me',{n:st.me.n,k:st.me.k,lang:document.querySelector('[name=lang]:checked').value});
+const keep=()=>save('me',{n:st.me.n,k:st.me.k,lang:document.querySelector('[name=lang]:checked').value,snd});
 const face=()=>{$('pick').innerHTML=LOOK.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===st.me.k}" aria-label="すがた${i+1}">${man(...l)}</button>`).join('')};
 const hm=t=>{const d=new Date(t);return`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
 /* 今乗ると、何時に港に着くか */
 const nextUi=()=>{const now=Date.now(),end=arrival(now);$('next').textContent=`今乗ると、${hm(end)}に港に着きます（あと${Math.ceil((end-now)/6e4)}分）。${end-now>SLOT?'今の便はもうすぐ港に着くので、次の便に乗ります。':''}`};
-const gate=()=>{nextUi();$('who').textContent=`「${st.me.n}」として乗ります。乗船すると、船が選んだ配信が自動で流れ、次々に切りかわります。はじめは音が出ません。`;const has=!!load('key');$('kbox').hidden=has;$('rekey').hidden=!has};
+const gate=()=>{nextUi();$('who').textContent=`「${st.me.n}」として乗ります。乗船すると、船が選んだ配信が自動で流れ、次々に切りかわります。${snd?'音も出ます。':'音は消して始まります。'}`;const has=!!load('key');$('kbox').hidden=has;$('rekey').hidden=!has};
 /* これまでの航海：写して貼れる文にする。新しい順 */
 const stamp=t=>{const d=new Date(t),z=v=>String(v).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
 const hist=()=>{const a=load('log'),v=Array.isArray(a)?a.filter(o=>o&&typeof o.at==='number'):[];$('hist').hidden=!v.length;
