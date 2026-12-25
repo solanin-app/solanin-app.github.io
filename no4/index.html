@@ -304,22 +304,28 @@ const look=async ids=>(await raw(ids)).filter(v=>okay(v)&&tongue(v)).map(slim);
    題名などは持たない。24時間確かめていない物は捨てる。多くても300本 */
 const CAP=300,EXTRA=2;
 const shelf=()=>{const a=load('stock'),o=a&&typeof a==='object'&&a[L]&&typeof a[L]==='object'?a[L]:{};
-return{slot:+o.slot||0,words:Array.isArray(o.words)?o.words.filter(w=>LANG[L].words.includes(w)):[],list:Array.isArray(o.list)?o.list.filter(e=>e&&typeof e.id==='string'&&Date.now()-e.ok<864e5):[]}};
+return{slot:+o.slot||0,how:+o.how||0,words:Array.isArray(o.words)?o.words.filter(w=>LANG[L].words.includes(w)):[],list:Array.isArray(o.list)?o.list.filter(e=>e&&typeof e.id==='string'&&Date.now()-e.ok<864e5):[]}};
 const put=sh=>{const a=load('stock');save('stock',{...(a&&typeof a==='object'&&!Array.isArray(a)?a:{}),[L]:sh})};
 const tag=(id,fn)=>{const sh=shelf(),e=sh.list.find(e=>e.id===id);if(e){fn(e,sh);put(sh)}};
 /* 仕入れ。f は、この航海の仕入れの数（港に出す）。
    more が偽：乗船のとき。倉庫を確かめ直し、この便でまだ検索していなければ、1回だけ検索する（1便に1回）。
    more が真：航海の途中で候補を使い切ったとき。検索を1回足す（1回の航海で2回まで）。
-   検索は、16個の言葉から4個を「または」でつないで1回。ひとまわりするまで、同じ言葉は使わない */
+   検索は、16個の言葉から4個を「または」でつないで1回。ひとまわりするまで、同じ言葉は使わない。
+   使える配信が1本も無いときだけ、探し方（HOW）を変えて足す。乗船のときに足した分も、2回までの中に数える。
+   うまくいった探し方は、言葉がひとまわりするまでおぼえておく。f.log は、検索ごとの本数（港と乗船口に出す） */
+const HOW=['4語','1語','1語・国と言葉の指定なし'];
 const stockUp=async(more,f)=>{const sh=shelf(),now=Date.now(),slot=Math.floor(now/SLOT),live=[];
 if(!more){const ids=sh.list.filter(e=>!e.d).map(e=>e.id);for(let i=0;i<ids.length;i+=50)live.push(...await look(ids.slice(i,i+50)));
 const on=new Set(live.map(v=>v.id));sh.list=sh.list.filter(e=>e.d||on.has(e.id));f.old=live.length;
 for(const e of sh.list){if(e.d)DEAD.add(e.id);else e.ok=now;if(e.b)BEEN.set(e.id,e.b)}}
-if(more||sh.slot!==slot||!live.length){if(sh.words.length<4)sh.words=mix(LANG[L].words);const q=sh.words.splice(0,4).join('|');let r;
-try{r=await api('search',{part:'id',type:'video',eventType:'live',videoEmbeddable:'true',regionCode:LANG[L].region,relevanceLanguage:L,safeSearch:'strict',maxResults:50,q})}catch(e){if(!live.length)throw e}
-if(r){f.calls++;if(!more)sh.slot=slot;const have=new Set(sh.list.map(e=>e.id)),ids=[...new Set((r.items||[]).map(i=>i.id.videoId))].filter(Boolean),fresh=ids.filter(i=>!have.has(i));f.got+=ids.length;f.fresh+=fresh.length;
-const ok=fresh.length?(await raw(fresh)).filter(okay):[],good=ok.filter(tongue).map(slim);f.pass+=good.length;f.off+=ok.length-good.length;
-live.push(...good);sh.list.push(...good.map(v=>({id:v.id,at:now,ok:now})))}}
+for(let go=more||sh.slot!==slot||!live.length,left=more?1:1+EXTRA;go&&left>0;left--){
+const w=sh.how===1||sh.how===2?sh.how:0;if(sh.words.length<(w?1:4))sh.words=mix(LANG[L].words);const q=sh.words.splice(0,w?1:4).join('|');let r;
+try{r=await api('search',{part:'id',type:'video',eventType:'live',safeSearch:'strict',maxResults:50,...(w<2?{videoEmbeddable:'true',regionCode:LANG[L].region,relevanceLanguage:L}:{}),q})}catch(e){if(!live.length)throw e;break}
+f.calls++;if(!more)sh.slot=slot;const have=new Set(sh.list.map(e=>e.id)),ids=[...new Set((r.items||[]).map(i=>i.id?.videoId))].filter(Boolean),fresh=ids.filter(i=>!have.has(i));f.got+=ids.length;f.fresh+=fresh.length;
+const ok=fresh.length?(await raw(fresh)).filter(okay):[],good=ok.filter(tongue).map(slim);f.pass+=good.length;f.off+=ok.length-good.length;f.log.push(`${HOW[w]}で${ids.length}本→流せる${ok.length}本→言葉が合う${good.length}本`);
+live.push(...good);sh.list.push(...good.map(v=>({id:v.id,at:now,ok:now})));
+if(!good.length)sh.how=Math.min(w+1,2);else if(!sh.words.length)sh.how=0;
+go=!live.length}
 if(sh.list.length>CAP)sh.list=sh.list.slice(-CAP);put(sh);f.stock=sh.list.filter(e=>!e.d).length;
 /* 1チャンネル1本。見ている人が2〜3,000人の物を先にする（大手だけ、無人だけにならないように） */
 const seen=new Set(),one=mix(live.filter(v=>!DEAD.has(v.id)&&!(now-BEEN.get(v.id)<36e5))).filter(v=>!seen.has(v.cid)&&seen.add(v.cid)),mid=v=>v.w>=2&&v.w<=3000;
@@ -408,13 +414,13 @@ const deck=()=>{$('ppl').innerHTML=`<div>${CAPT}<span class="tag">船長</span><
 const start=async()=>{const tell=t=>$('lite').textContent=t;if(location.protocol==='file:')return tell('このままでは映像が流れません。サイトに置いてから開いてください。');
 KEY=$('key').value.trim()||load('key')||'';if(!KEY){$('kbox').hidden=false;$('key').focus();return tell('はじめに、Googleの鍵を貼りつけてください。')}
 L=document.querySelector('[name=lang]:checked').value;$('set').disabled=true;tell('今ライブ中の配信をさがしています…');
-const f={calls:0,got:0,fresh:0,pass:0,off:0,old:0,stock:0};
-let ids;try{ids=await stockUp(false,f);if(!f.stock)throw Error('今ライブ中の配信が見つかりませんでした。少し待ってください。');save('key',KEY);$('key').value='';
+const f={calls:0,got:0,fresh:0,pass:0,off:0,old:0,stock:0,log:[]};
+let ids;try{ids=await stockUp(false,f);save('key',KEY);if(!f.stock)throw Error(`使える配信が見つかりませんでした。鍵は合っています。（検索${f.calls}回：${f.log.join('／')}）`);$('key').value='';
 if(!window.YT?.Player){const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';document.head.append(t);await Promise.race([ytReady,new Promise((_,r)=>{t.onerror=()=>r(Error('YouTubeの再生画面を読みこめませんでした。'));setTimeout(t.onerror,15000)})])}}
 catch(e){$('kbox').hidden=false;$('set').disabled=false;return tell(e.message==='Failed to fetch'?'つながりませんでした。電波を確かめてください。':e.message)}
 $('set').disabled=false;tell('');keep();gate();
 const began=Date.now(),end=arrival(began);LEN=(end-began)/1000;
-s={t:0,pt:0,ui:0,sk:1,ph:'move',q:[],log:[],ids,more:0,f,left:false,my:null,now:null,v0:null,nx:undefined,wait:12,end:false,lastSend:-9e9,footTold:false,began,lang:L,n:{ok:0,ng:0,cut:0,gone:0}};
+s={t:0,pt:0,ui:0,sk:1,ph:'move',q:[],log:[],ids,more:Math.max(0,f.calls-1),f,left:false,my:null,now:null,v0:null,nx:undefined,wait:12,end:false,lastSend:-9e9,footTold:false,began,lang:L,n:{ok:0,ng:0,cut:0,gone:0}};
 deck();$('log').textContent='';$('warn').textContent='';$('msg').value='';$('bub').hidden=true;sndUi();show('sail');
 line('sys','',`${st.me.n}さんが乗船しました。今、乗客はあなただけです`);
 line('sys','',`この便は${hm(end)}に港に着きます。${LANG[L].name}のライブを回ります`);
@@ -443,11 +449,11 @@ const g=s.log,n=s.n,f=s.f,done=g.filter(l=>l.done).length,has=g.length>0,all=n.o
 $('sum').textContent=(msg?msg+' ':'')+(has?`今夜は${g.length}本のライブ配信を、ひとりで回りました。${done?`完走は${done}本です。`:'完走はありませんでした。'}今日はここまで。おやすみなさい。`:n.ng?'今回は、流せる配信に着けませんでした。':'どの港にも寄らずに下船しました。');
 const li=(k,v,t,cls)=>{const e=document.createElement('li'),b=document.createElement('b');if(cls)e.className=cls;e.id=k;b.textContent=v;e.append(t,b);return e};
 $('nums').replaceChildren(li('nOk',`${n.ok}本`,'流せた配信：'),li('nNg',`${n.ng}本${all?`（${all}本のうち${pct(n)}%）`:''}`,'流せなかった配信：'),li('nCut',`${n.cut}本`,'途中で終わった配信（流せた本数にふくむ）：'),li('nGone',`${n.gone}本`,'参考：港に入る前の確認で、もう終わっていた配信：','ref'),
-li('nFind',`${f.calls}回`,'仕入れ（検索）：','ref'),li('nGot',`${f.got}本（新しい物${f.fresh}本、ふるいを通った物${f.pass}本）`,'検索で見つかった配信：','ref'),li('nOff',`${f.off}本`,'言葉がちがって外した配信：','ref'),li('nStock',`${f.stock}本（前から残っていた物${f.old}本）`,'倉庫（放送中の配信の手持ち）：','ref'));
+li('nFind',`${f.calls}回`,'仕入れ（検索）：','ref'),...(f.log.length?[li('nHow',f.log.join('／'),'検索ごとの本数：','ref')]:[]),li('nGot',`${f.got}本（新しい物${f.fresh}本、ふるいを通った物${f.pass}本）`,'検索で見つかった配信：','ref'),li('nOff',`${f.off}本`,'言葉がちがって外した配信：','ref'),li('nStock',`${f.stock}本（前から残っていた物${f.old}本）`,'倉庫（放送中の配信の手持ち）：','ref'));
 $('seen').replaceChildren(...g.map(l=>{const e=document.createElement('li'),a=document.createElement('a'),sm=document.createElement('small'),em=document.createElement('em');a.href=yurl(l.id);a.target='_blank';a.rel='noopener';a.textContent=l.n;sm.textContent=`${l.ch}・コメント${l.com}件`;em.textContent=mark(l);e.append(a,sm,em);return e}));
 for(const k of['pic','hold','copy','seenH'])$(k).hidden=!has;$('shareTxt').hidden=true;
 /* これまでの航海に足す（題名や人数は残さない。数だけ） */
-const old=load('log');save('log',[...(Array.isArray(old)?old:[]),{at:s.began,min:Math.round(Math.min(s.t,LEN)/6)/10,left:s.left?1:0,lang:s.lang,ok:n.ok,ng:n.ng,cut:n.cut,gone:n.gone,fin:done,calls:f.calls,got:f.got,pass:f.pass,off:f.off,stock:f.stock}].slice(-30));hist();
+const old=load('log');save('log',[...(Array.isArray(old)?old:[]),{at:s.began,min:Math.round(Math.min(s.t,LEN)/6)/10,left:s.left?1:0,lang:s.lang,ok:n.ok,ng:n.ng,cut:n.cut,gone:n.gone,fin:done,calls:f.calls,got:f.got,pass:f.pass,off:f.off,stock:f.stock,how:f.log}].slice(-30));hist();
 if(has){$('pic').removeAttribute('src');record(g,done)}$('fin').focus({preventScroll:true})};
 
 /* ---------- 話す（40文字まで、2秒に1回まで、リンクと決めた言葉は送れない） ---------- */
@@ -483,7 +489,7 @@ const gate=()=>{nextUi();$('who').textContent=`「${st.me.n}」として乗り�
 /* これまでの航海：写して貼れる文にする。新しい順 */
 const stamp=t=>{const d=new Date(t),z=v=>String(v).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
 const hist=()=>{const a=load('log'),v=Array.isArray(a)?a.filter(o=>o&&typeof o.at==='number'):[];$('hist').hidden=!v.length;
-$('histTxt').textContent=v.slice().reverse().map(o=>`${stamp(o.at)}　${o.calls==null?`${o.len}分の航海`:`20分の定期便（${o.min}分乗船${o.left?'・途中で下船':''}）　${LANG[o.lang]?.name||''}のライブ`}　流せた${o.ok}本　流せなかった${o.ng}本（${pct(o)}%）　途中で終わった${o.cut}本　確認で終わっていた${o.gone}本　完走${o.fin}本${o.calls==null?'':`　仕入れ${o.calls}回　見つかった${o.got}本　通った${o.pass}本　言葉ちがい${o.off}本　倉庫${o.stock}本`}`).join('\n');$('histCopy').textContent='これまでの航海を写す'};
+$('histTxt').textContent=v.slice().reverse().map(o=>`${stamp(o.at)}　${o.calls==null?`${o.len}分の航海`:`20分の定期便（${o.min}分乗船${o.left?'・途中で下船':''}）　${LANG[o.lang]?.name||''}のライブ`}　流せた${o.ok}本　流せなかった${o.ng}本（${pct(o)}%）　途中で終わった${o.cut}本　確認で終わっていた${o.gone}本　完走${o.fin}本${o.calls==null?'':`　仕入れ${o.calls}回　見つかった${o.got}本　通った${o.pass}本　言葉ちがい${o.off}本　倉庫${o.stock}本${o.how?.length?`　検索ごと：${o.how.join('／')}`:''}`}`).join('\n');$('histCopy').textContent='これまでの航海を写す'};
 $('histCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('histTxt').textContent);$('histCopy').textContent='写しました'}catch{$('histCopy').textContent='上の文を長押しで写してください'}};
 $('board').onsubmit=e=>{e.preventDefault();start()};
 $('langs').onchange=keep;
