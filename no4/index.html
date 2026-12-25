@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ヨフカシ号</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--sea:#0f3a48;--deep:#0a2b36;--mid:#1a5061;--paint:#fbf7ef;--ink:#17333d;--red:#d43a2e;--foam:#bfe0de;--sun:#ffc9a3}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--paint);font:500 16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2{font:400 32px/1.15 "Dela Gothic One","Hiragino Sans",sans-serif;margin:0}
+h3{font-size:16px;margin:10px 0 0}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;cursor:pointer;touch-action:manipulation;background:var(--mid);font-weight:700;padding:0 14px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #ffd9a8;outline-offset:2px}
+.go{background:var(--red);color:#fff;font-size:18px;min-height:54px;width:100%}
+.ghost{background:none;box-shadow:inset 0 0 0 2px var(--foam);width:100%}
+.fine{font-size:13px;color:var(--foam);line-height:1.55}
+.fine a{color:var(--paint)}
+.wrap{width:min(100%,560px);margin:0 auto;padding:16px 20px 32px;display:grid;gap:12px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<!-- 乗船口 -->
+<style>
+#gate{min-height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+#gate>svg{display:block;width:100%;height:clamp(150px,min(46vw,260px),34vh);flex:none}
+.bob{animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+.now{font-weight:700;color:var(--sun)}
+#set{border:0;margin:0;padding:0;display:grid;gap:12px}
+#set:disabled .go{opacity:.6}
+#lens{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#lens label{position:relative;background:var(--mid);border-radius:10px;height:44px;display:grid;place-items:center;font-weight:700;cursor:pointer}
+#lens input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+#lens label:has(:checked){background:var(--paint);color:var(--ink)}
+#lens label:has(:focus-visible){outline:3px solid #ffd9a8;outline-offset:2px}
+#kbox{display:grid;gap:4px}
+#kbox label{font-size:14px;font-weight:700}
+#key{width:100%;height:46px;border:0;border-radius:10px;background:var(--paint);color:var(--ink);padding:0 14px;font-size:16px}
+#lite{font-size:15px;font-weight:700;color:var(--sun)}
+#lite:empty{display:none}
+.row3{display:flex;gap:8px}
+.row3 button{flex:1;font-size:14px;padding:0 4px}
+#hist{display:grid;gap:8px}
+#histTxt{background:var(--deep);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;max-height:240px;overflow:auto}
+</style>
+<main id="gate">
+<svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="夕暮れの海に浮かぶ白い客船">
+<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6070"/><stop offset="1" stop-color="#f6a884"/></linearGradient>
+<linearGradient id="se" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b7480"/><stop offset="1" stop-color="#0f3a48"/></linearGradient></defs>
+<rect width="800" height="420" fill="url(#sk)"/>
+<circle cx="236" cy="262" r="62" fill="#ffd3a6"/>
+<path d="M0 284q80-40 170-22t150 2 160 8 170-16 150 14v40H0z" fill="#c9857a"/>
+<path d="M0 100q70-24 130-6t120 0v14H0zM520 62q60-20 120-4t170-2v14H520z" fill="#5c8a8d" opacity=".55"/>
+<rect y="290" width="800" height="130" fill="url(#se)"/>
+<path d="M176 300h120M150 314h170M190 328h90" stroke="#ffd3a6" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+<g class="bob">
+<path d="M436 96h52l-6 60h-52zM510 96h52l-6 60h-52z" fill="#e4473a"/><path d="M466 96h22l-6 60h-22zM540 96h22l-6 60h-22z" fill="#b5322a"/>
+<path d="M437 96h51l-2 16h-51zM511 96h51l-2 16h-51z" fill="#17333d"/>
+<path d="M332 60v110" stroke="#fbf7ef" stroke-width="5"/><path d="M332 62L250 206M332 62l106 40M562 100l150 118" stroke="#ffe4bd" stroke-width="2"/>
+<g fill="#ffe4bd"><circle cx="312" cy="98" r="5"/><circle cx="291" cy="134" r="5"/><circle cx="270" cy="171" r="5"/><circle cx="368" cy="76" r="5"/><circle cx="404" cy="90" r="5"/><circle cx="600" cy="130" r="5"/><circle cx="640" cy="161" r="5"/><circle cx="680" cy="193" r="5"/></g>
+<path d="M318 152h286l22 34H296z" fill="#fbf7ef"/><path d="M560 152h44l22 34h-54z" fill="#d9d2c4"/>
+<path d="M272 186h400l24 38H254z" fill="#fbf7ef"/><path d="M630 186h42l24 38h-52z" fill="#d9d2c4"/>
+<path d="M196 224h552q-10 64-58 96H270q-54-30-74-96z" fill="#fbf7ef"/><path d="M690 224h58q-10 64-58 96h-60q46-34 60-96z" fill="#d9d2c4"/>
+<path d="M222 278q20 28 48 42h420q26-18 40-42z" fill="#e4473a"/>
+<g fill="#ffcf8f"><path d="M330 162h22v14h-22zM364 162h22v14h-22zM398 162h22v14h-22zM432 162h22v14h-22zM466 162h22v14h-22zM500 162h22v14h-22zM534 162h22v14h-22z"/><path d="M290 197h26v16h-26zM328 197h26v16h-26zM366 197h26v16h-26zM404 197h26v16h-26zM442 197h26v16h-26zM480 197h26v16h-26zM518 197h26v16h-26zM556 197h26v16h-26zM594 197h26v16h-26z"/></g>
+<g fill="#2b7480"><circle cx="280" cy="252" r="8"/><circle cx="640" cy="252" r="8"/><circle cx="606" cy="252" r="8"/><circle cx="572" cy="252" r="8"/></g>
+<text x="318" y="263" font-family="'Dela Gothic One',sans-serif" font-size="30" fill="#17333d">ヨフカシ号</text>
+</g>
+<path d="M0 322q50-14 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v98H0z" fill="#174d5c"/>
+<path d="M0 362q50-12 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v58H0z" fill="#0f3a48"/>
+</svg>
+<div class="wrap">
+<h1>ヨフカシ号</h1>
+<p>今まさに放送中のYouTubeライブを、船が選んで回ります。見る物は選ばなくて大丈夫。時間が来たら港に着いて、今夜はおしまいです。</p>
+<p class="now">ひとりで試す版です。ほかの乗客はいません。</p>
+<form id="board"><fieldset id="set">
+<div id="lens" role="radiogroup" aria-label="航海の長さ"><label><input type="radio" name="len" value="180">3分</label><label><input type="radio" name="len" value="600" checked>10分</label><label><input type="radio" name="len" value="1800">30分</label></div>
+<div id="kbox"><label for="key">Googleの鍵（APIキー）</label><input id="key" type="password" autocomplete="off" spellcheck="false"><p class="fine">この端末のブラウザの中だけに保存します。送る先はGoogleだけです。</p></div>
+<button class="go">乗船する</button>
+</fieldset></form>
+<p id="lite" role="status"></p>
+<p class="fine" id="who"></p>
+<div class="row3"><button id="bMe" type="button">名前とすがた</button><button id="bHow" type="button">乗り方</button><button id="rekey" type="button">鍵を入れ直す</button></div>
+<section id="hist" hidden aria-labelledby="histH">
+<h3 id="histH">これまでの航海</h3>
+<p id="histTxt"></p>
+<button class="ghost" id="histCopy" type="button">これまでの航海を写す</button>
+</section>
+<p class="fine">このページはYouTube API Servicesを使います。乗船すると<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTubeの利用規約</a>に同意したことになります。名前、鍵、足あと、航海の数は、この端末にだけ保存し、運営者には送りません。YouTubeの再生画面と検索、書体の読みこみでは、Googleが情報を受け取ります。<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Googleのプライバシーポリシー</a></p>
+</div>
+</main>
+
+<!-- 航海中 -->
+<style>
+#sail{height:100%;min-height:520px;display:grid;grid-template-rows:auto auto auto auto minmax(48px,1fr) auto;background:linear-gradient(#1f6070,#c9857a 34%,#2b7480 34.2%,#0f3a48 62%)}
+#top{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 14px}
+#way{position:relative;flex:1;height:30px}
+#way i{position:absolute;left:0;right:0;top:21px;height:4px;border-radius:2px;background:#fbf7ef66}
+#way b{position:absolute;top:18px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--paint)}
+#way b.fin{background:var(--red);box-shadow:0 0 0 2px var(--paint)}
+#way svg{position:absolute;top:0;width:38px;margin-left:-19px}
+#left{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#snd,#bMenu{background:var(--deep);padding:0 10px;font-size:14px;white-space:nowrap}
+#tv{justify-self:center;width:min(100%,68vh);max-width:900px;background:var(--paint);border:solid var(--paint);border-width:6px 6px 0}
+#tv canvas{display:block;width:100%;aspect-ratio:16/9;min-height:200px;object-fit:cover;background:var(--deep)}
+/* 再生画面は16:9。せまい画面でも、高さ200pxを下回らない（YouTubeの決まり：200×200以上） */
+#yt{position:relative;width:100%;min-height:200px;background:#000}
+#yt::before{content:"";display:block;padding-top:56.25%}
+#yt iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0}
+#cap{color:var(--ink);padding:5px 2px 7px 6px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}
+#cap b{font-size:15px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cap small{font-size:13px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ttl{color:inherit}
+#bOff{grid-area:1/2/3/3;display:grid;place-items:center;min-height:44px;border-radius:10px;background:var(--ink);color:var(--paint);font-size:14px;font-weight:700;padding:0 12px;text-decoration:none}
+#bOff:not([href]){opacity:.5}
+#deck{position:relative;height:112px;overflow:hidden;background:repeating-linear-gradient(90deg,#0000 0 58px,#fbf7ef 58px 62px) 0 34px/100% 40px no-repeat,linear-gradient(#fbf7ef,#fbf7ef) 0 34px/100% 5px no-repeat,linear-gradient(#fbf7efaa,#fbf7efaa) 0 52px/100% 3px no-repeat,repeating-linear-gradient(#b9783f 0 11px,#9d6431 11px 13px) 0 74px/100% 38px no-repeat}
+#ppl{position:absolute;inset:auto 8px 4px;display:flex;justify-content:center;gap:2px}
+#ppl div{position:relative;width:46px;flex:0 1 46px}
+#ppl svg{width:100%;height:64px;display:block}
+#ppl .tag{position:absolute;left:50%;bottom:0;transform:translateX(-50%);background:#17333d;color:#fff;font-size:13px;line-height:17px;padding:0 4px;border-radius:4px;white-space:nowrap}
+#ppl .you .tag{background:var(--red)}
+.hop{animation:hop .4s}
+@keyframes hop{40%{transform:translateY(-9px)}}
+#bub{position:absolute;top:4px;max-width:240px;background:#fff;color:var(--ink);border-radius:12px;padding:2px 10px;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#panel{background:var(--deep);padding:8px 14px 10px}
+#ask{font-size:14px;display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}
+#q{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sec{font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+#chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+#chips button{flex:none;font-size:14px;padding:0 13px;height:50px;min-width:48px}
+#two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#two button{position:relative;overflow:hidden;height:50px;font-size:15px}
+#two button::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w,0%);background:#2f7480;transition:width .3s}
+#two button+button::before{background:#b5322a}
+#two span{position:relative}
+#two button[aria-pressed=true]::after{content:"";position:absolute;inset:0;border:3px solid var(--paint);border-radius:10px}
+#log{overflow-y:auto;padding:8px 14px;font-size:15px;line-height:1.45;background:var(--sea);overscroll-behavior:contain}
+#log p{margin:0 0 4px;overflow-wrap:anywhere}
+#log b{color:var(--sun);margin-right:8px;font-size:13px}
+#log .me{background:var(--mid);border-radius:8px;padding:2px 8px;margin-inline:-8px}
+#log .me b{color:#fff}
+#log .sys{color:var(--foam);font-size:14px}
+#log .cap b{color:#ffe08a}
+#log .foot{color:#d3e6e4}
+#log .foot b{color:var(--foam);font-weight:500}
+#say{background:var(--deep);padding:6px 14px 10px}
+#warn{font-size:13px;color:#ffd9a8;margin:0 0 4px}
+#warn:empty{display:none}
+#send{display:flex;gap:8px}
+#msg{flex:1;height:46px;border:0;border-radius:10px;background:var(--paint);color:var(--ink);padding:0 12px;font-size:16px}
+#send button{background:var(--red);color:#fff;padding:0 18px}
+@media(max-height:700px) and (max-width:959px){#top{padding-block:2px}#deck{height:84px;background-position:0 20px,0 20px,0 36px,0 50px}#ppl svg{height:54px}#panel{padding-block:6px 8px}#ask{margin-bottom:4px}#chips button,#two button{height:44px}#say{padding-block:4px 8px}#log{padding-block:5px}}
+@media(max-height:600px) and (max-width:959px){#deck{height:62px;background-position:0 6px,0 6px,0 22px,0 34px}#ppl svg{height:44px}#panel{padding-block:4px 6px}#say{padding-block:3px 5px}}
+@media(min-width:960px){#sail{grid-template:auto auto auto 1fr auto/minmax(0,1.7fr) minmax(320px,1fr);background:linear-gradient(#1f6070,#c9857a 48%,#2b7480 48.2%,#0f3a48 80%)}#top{grid-column:1/3}#tv{grid-area:2/1;width:min(100%,calc((100vh - 330px)*1.7778))}#deck{grid-area:3/1}#panel{grid-area:4/1/6/2}#log{grid-area:2/2/5/3}#say{grid-area:5/2}}
+</style>
+<section id="sail" hidden aria-label="航海中">
+<div id="top"><div id="way" role="img" aria-label="航海の進みぐあい"></div><span id="left">残り 10:00</span><button id="snd" type="button">音を出す</button><button id="bMenu" type="button">メニュー</button></div>
+<div id="tv"><canvas id="cv" width="960" height="540" role="img" aria-label="海を進む船の絵"></canvas><div id="yt" hidden><div id="ytp"></div></div><div id="cap"><b><a id="ttl" target="_blank" rel="noopener"></a></b><small id="cnt"></small><a id="bOff" target="_blank" rel="noopener">降りる</a></div></div>
+<div id="deck"><div id="ppl"></div><div id="bub" hidden></div></div>
+<div id="panel"><div id="ask"><span id="q"></span><span id="sec"></span></div><div id="chips" role="group" aria-label="ひとことを送る"></div><div id="two" hidden><button id="v1" type="button" aria-pressed="false"><span>もっと見る</span></button><button id="v0" type="button" aria-pressed="false"><span>次へ行く</span></button></div></div>
+<div id="log" role="log" tabindex="0" aria-label="甲板のチャット"></div>
+<div id="say"><p id="warn" role="status"></p><form id="send"><input id="msg" maxlength="40" placeholder="あれこれ言う（40文字まで）" aria-label="コメント" autocomplete="off" enterkeyhint="send"><button>言う</button></form></div>
+</section>
+
+<!-- 港 -->
+<style>
+#port{min-height:100%;background:var(--sea)}
+#nums{margin:0;padding:12px 14px;list-style:none;display:grid;gap:4px;background:var(--deep);border-radius:12px;font-size:15px}
+#nums b{color:var(--sun)}
+#nums .ref{font-size:13px;color:var(--foam)}
+#pic{width:100%;display:block;border-radius:6px;background:var(--paint)}
+#shareTxt{background:var(--paint);color:var(--ink);border-radius:8px;padding:8px 10px;font-size:14px;user-select:all;-webkit-user-select:all}
+#seen{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+#seen li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;background:var(--mid);border-radius:10px;padding:4px 12px 8px}
+#seen a{font-size:15px;font-weight:700;color:var(--paint);padding:6px 0 2px;overflow-wrap:anywhere}
+#seen small{font-size:13px;color:var(--foam)}
+#seen em{font-style:normal;font-weight:700;font-size:13px;color:var(--sun);grid-area:1/2/3/3;align-self:center}
+</style>
+<section id="port" hidden><div class="wrap">
+<h2 tabindex="-1" id="fin">港に着きました</h2>
+<p id="sum"></p>
+<ul id="nums" aria-label="この航海の数"></ul>
+<img id="pic" alt="今夜の航海記録">
+<p class="fine" id="hold">画像を長押しすると保存できます。</p>
+<p id="shareTxt" hidden></p>
+<button class="ghost" id="copy" type="button">共有する文をコピー</button>
+<h3 id="seenH">立ち寄った港（押すとYouTubeで開きます）</h3>
+<ul id="seen"></ul>
+<button class="ghost" id="again" type="button">乗船口にもどる</button>
+<p class="fine">この航海の数は、乗船口の「これまでの航海」に残ります。</p>
+</div></section>
+
+<!-- 小さな窓 -->
+<style>
+dialog{margin:auto auto 0;width:100%;max-width:560px;max-height:88%;border:0;border-radius:16px 16px 0 0;padding:0;background:var(--paint);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#000a}
+dialog .in{padding:20px 20px 24px;display:grid;gap:10px}
+dialog h2{font-size:22px}
+dialog p,dialog li{font-size:15px}
+dialog ol{margin:0;padding-left:22px;display:grid;gap:6px}
+dialog button{background:var(--ink);color:var(--paint);width:100%}
+dialog button.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+dialog button.danger{background:var(--red);color:#fff}
+dialog label{font-size:14px;font-weight:700}
+#nm{width:100%;height:46px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);padding:0 12px;font-size:16px}
+#pick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#pick button{background:#e6dfd1;padding:4px 0 0;height:64px;overflow:hidden}
+#pick button[aria-pressed=true]{background:var(--ink)}
+#pick svg{height:60px;display:block;margin:auto}
+@media(min-width:600px){dialog{margin:auto;border-radius:16px}}
+</style>
+<dialog id="dHow" aria-labelledby="dHowH"><div class="in">
+<h2 id="dHowH">乗り方</h2>
+<ol>
+<li>船が、今放送中のYouTubeライブを選んで回ります。</li>
+<li>1つの配信を20秒見たら、8秒の投票です。「もっと見る」を押すと、20秒延長します。押さなければ、次へ行きます。</li>
+<li>延長は2回まで。2回延長した配信は「完走」です。</li>
+<li>はじめは音が出ません。上の「音を出す」を押してください。</li>
+<li>流せない配信や、終わった配信は、自動で飛ばします。</li>
+<li>配信の題名か「降りる」を押すと、YouTubeでその配信が開きます。</li>
+<li>コメントは配信者には届きません。「足あと」としてこの端末にだけ残り、同じチャンネルにまた来たときに出ます（30日で消えます）。乱暴な言葉とリンクは送れません。</li>
+<li>えらんだ時間で港に着いて、航海は終わりです。</li>
+</ol>
+<button type="button" data-close>とじる</button>
+</div></dialog>
+<dialog id="dMe" aria-labelledby="dMeH"><form class="in" id="fMe">
+<h2 id="dMeH">名前とすがた</h2>
+<label for="nm">船での名前（10文字まで）</label>
+<input id="nm" maxlength="10" autocomplete="off">
+<div id="pick" role="group" aria-label="すがた"></div>
+<button>これで乗る</button>
+</form></dialog>
+<dialog id="dMenu" aria-labelledby="dMenuH"><div class="in">
+<h2 id="dMenuH">メニュー</h2>
+<button type="button" id="mHow" class="plain">乗り方を見る</button>
+<button type="button" id="mOff" class="danger">下船する</button>
+<button type="button" data-close>航海にもどる</button>
+</div></dialog>
+
+<script>{
+/* ヨフカシ号 本物の配信で動く1人版。画面は src.html、動きはこのファイル。python3 live/build.py で index.html になる */
+const $=i=>document.getElementById(i),mix=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* 時間の決まり（秒）。航海の長さ LEN は、乗船口でえらぶ（180・600・1800） */
+const MOVE=3,SEE=20,VOTE=8,EXT=20,MAXEXT=2;
+let LEN=600;
+
+/* 端末にだけ残す物（yofukashi.◯◯）：key=鍵 me=名前とすがた pool=候補（15分） foot=足あと（30日） log=これまでの航海 */
+const save=(k,v)=>{try{localStorage.setItem('yofukashi.'+k,JSON.stringify(v))}catch{}},load=k=>{try{return JSON.parse(localStorage.getItem('yofukashi.'+k))}catch{return null}};
+
+/* 乗客（自分）と船長のすがた */
+const LOOK=[['#e4473a',6],['#f2b84b',2],['#3b8791',3],['#e98fa0',5],['#6b8f4e',4],['#4a5fa5',0]];
+const HAT=['<path d="M9 19q0-11 11-11t11 11q-5-5-11-5t-11 5z" fill="#3b2a22"/>','<path d="M9 14q0-8 11-8t11 8z" fill="#fff"/><path d="M8 13h24v3.5H8z" fill="#17333d"/><circle cx="20" cy="10.5" r="2" fill="#f2b84b"/>','<path d="M12 14q0-9 8-9t8 9z" fill="#e8cd8d"/><path d="M4 13.5h32v3H4z" fill="#d3b26a"/><path d="M12 11h16v2.5H12z" fill="#d43a2e"/>','<path d="M9 16q0-11 11-11t11 11z" fill="#fff"/><path d="M8 14h24v4H8z" fill="#cfe5e4"/><circle cx="20" cy="4.5" r="3" fill="#cfe5e4"/>','<path d="M9 15q0-10 11-10t11 10z" fill="#17333d"/><path d="M20 12.5h18v3H20z" fill="#17333d"/>','<circle cx="20" cy="5.5" r="4.5" fill="#5b3a2a"/><path d="M9 20q0-12 11-12t11 12q-4-7-11-7t-11 7z" fill="#5b3a2a"/>','<path d="M9 19q0-11 11-11t11 11q-5-5-11-5t-11 5z" fill="#8a5a2b"/><circle cx="16.5" cy="21" r="3.6" fill="none" stroke="#17333d" stroke-width="1.1"/><circle cx="23.5" cy="21" r="3.6" fill="none" stroke="#17333d" stroke-width="1.1"/><path d="M19.9 21h.2" stroke="#17333d" stroke-width="1.1"/>'];
+const man=(c,h,more='')=>`<svg viewBox="0 0 40 60" aria-hidden="true"><path d="M7 60V42q0-13 13-13t13 13v18z" fill="${c}"/><path d="M25 30q8 2 8 12v18h-7z" fill="#0002"/><circle cx="20" cy="20" r="10.5" fill="#f3c9a5"/><circle cx="16.5" cy="21" r="1.4" fill="#17333d"/><circle cx="23.5" cy="21" r="1.4" fill="#17333d"/><path d="M17.5 25q2.5 2 5 0" stroke="#17333d" stroke-width="1.2" fill="none"/>${HAT[h]}${more}</svg>`;
+const CAPT=man('#2a5568',1,'<path d="M10.5 23.5q9.5 14 19 0q-1 10.5-9.5 10.5t-9.5-10.5z" fill="#fff"/><circle cx="20" cy="42" r="1.7" fill="#f2b84b"/><circle cx="20" cy="50" r="1.7" fill="#f2b84b"/>');
+const SHIPICON='<svg viewBox="0 0 38 22" id="bt" aria-hidden="true"><path d="M14 1h5v7h-5zM21 1h5v7h-5z" fill="#e4473a"/><path d="M8 8h22l3 5H5z" fill="#fff"/><path d="M0 13h38l-6 8H6z" fill="#fbf7ef"/><path d="M3 17h32l-3 4H6z" fill="#e4473a"/></svg>';
+const st={me:{n:'1号室の人',k:0}};
+
+/* 移動中の海の絵（映像の絵はない。配信は、YouTubeの公式の再生画面だけで流す） */
+const cv=$('cv'),x=cv.getContext('2d');x.scale(1.5,1.5);
+const R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},
+C=(a,b,r,c)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,r,r,0,0,7);x.fill()},
+P=(c,...p)=>{x.fillStyle=c;x.beginPath();for(let i=0;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.fill()},
+T=(s,a,b,z,c,al='left')=>{x.fillStyle=c;x.font=`700 ${z}px "Zen Kaku Gothic New",sans-serif`;x.textAlign=al;x.fillText(s,a,b)},
+G=(a,b,y0=0,y1=360)=>{const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,y0,640,y1-y0)},
+S=Math.sin;
+const ship=(a,b,k)=>{x.save();x.translate(a,b);x.scale(k,k);P('#e4473a',-6,-66,16,-66,14,-38,-8,-38);P('#e4473a',26,-66,48,-66,46,-38,24,-38);P('#fbf7ef',-60,-40,74,-40,84,-20,-70,-20);P('#fbf7ef',-100,-20,110,-20,86,18,-74,18);P('#d43a2e',-90,4,96,4,86,18,-74,18);for(let i=0;i<7;i++)R(-50+i*17,-34,10,8,'#f2a52e');x.restore()};
+const move=(t,nx,first)=>{G('#1f6070','#f6a884',0,210);C(470,196,44,'#ffd3a6');R(0,206,640,154,'#2b7480');for(let r=0;r<4;r++){x.fillStyle=['#2b7480','#226573','#1a5061','#0f3a48'][r];x.beginPath();x.moveTo(0,360);for(let a=0;a<=640;a+=16)x.lineTo(a,222+r*32+S(a*.02+t*(1.4+r*.4)+r)*7);x.lineTo(640,360);x.fill();if(r==1)ship(-120+t/MOVE*880,262+S(t*3)*4,1)}T(first?'最初の港':'次の港',320,66,20,'#fbf7ef','center');const q=[...nx];T(q.length>20?q.slice(0,19).join('')+'…':nx,320,108,26,'#fbf7ef','center')};
+
+/* ---------- 配信さがし（YouTubeの公式の窓口だけを使う） ---------- */
+const WORDS=['ライブカメラ','雑談 配信','釣り ライブ','作業配信','動物 ライブカメラ','駅 ライブカメラ','弾き語り','料理 ライブ','散歩 配信','水族館 ライブ','鉄道 ライブ','ドライブ 配信','夜景 ライブ','お絵かき 配信','将棋 ライブ','空港 ライブカメラ'];
+let KEY='';
+const DEAD=new Set(),BEEN=new Map();/* DEAD=ここでは流せなかった配信  BEEN=入港した配信と、その時刻（60分は行かない） */
+const WHY={quotaExceeded:'今日の検索回数を使い切りました。日本時間の夕方に戻ります。',rateLimitExceeded:'検索が混み合っています。少し待ってください。',API_KEY_INVALID:'鍵がちがうようです。もう一度貼りつけてください。',SERVICE_DISABLED:'この鍵では「YouTube Data API v3」がまだ有効になっていません。',accessNotConfigured:'この鍵では「YouTube Data API v3」がまだ有効になっていません。',API_KEY_HTTP_REFERRER_BLOCKED:'鍵の制限に、このサイトの住所が入っていません。',API_KEY_SERVICE_BLOCKED:'鍵の制限で「YouTube Data API v3」が許可されていません。'};
+const api=async(p,q)=>{const r=await fetch(`https://www.googleapis.com/youtube/v3/${p}?`+new URLSearchParams({...q,key:KEY})),j=await r.json().catch(()=>({}));if(!r.ok){const e=j.error||{},a=e.details?.find(d=>d.reason)?.reason,b=e.errors?.[0]?.reason;throw Error(WHY[a]||WHY[b]||`YouTubeから断られました（${r.status}）。`)}return j};
+/* ふるい：ライブ中、終了時刻なし、埋めこみ可、子ども向けでない、年齢制限なし、日本で見られる */
+const okay=v=>{const g=v.contentDetails?.regionRestriction;return v.snippet?.liveBroadcastContent==='live'&&!v.liveStreamingDetails?.actualEndTime&&v.status?.embeddable&&!v.status?.madeForKids&&!v.contentDetails?.contentRating?.ytRating&&!(g?.blocked||[]).includes('JP')&&!(g?.allowed&&!g.allowed.includes('JP'))};
+const slim=v=>({id:v.id,n:v.snippet.title,ch:v.snippet.channelTitle,cid:v.snippet.channelId,w:v.liveStreamingDetails?.concurrentViewers==null?null:+v.liveStreamingDetails.concurrentViewers});
+const look=async ids=>((await api('videos',{part:'snippet,liveStreamingDetails,status,contentDetails',id:ids.join(',')})).items||[]).filter(okay).map(slim);
+/* 16個の言葉から4個ずつ使う。ひとまわりするまで、同じ言葉は使わない */
+let words=[];
+const words4=()=>{if(words.length<4)words=mix(WORDS);return words.splice(0,4)};
+/* 候補を集める。fresh が真なら、おぼえている候補（15分）を使わずに検索し直す */
+const gather=async fresh=>{const old=fresh?null:load('pool');if(old&&Date.now()-old.at<9e5&&old.ids.length>20)return mix(old.ids);
+const r=await Promise.allSettled(words4().map(q=>api('search',{part:'id',type:'video',eventType:'live',videoEmbeddable:'true',regionCode:'JP',relevanceLanguage:'ja',safeSearch:'strict',maxResults:50,q})));
+const good=r.filter(x=>x.status==='fulfilled');if(!good.length)throw r[0].reason;
+const ids=[...new Set(good.flatMap(x=>(x.value.items||[]).map(i=>i.id.videoId)))].filter(Boolean);
+const all=[];for(let i=0;i<ids.length;i+=50)all.push(...await look(ids.slice(i,i+50)));
+const seen=new Set(),one=mix(all).filter(v=>!seen.has(v.cid)&&seen.add(v.cid)),mid=v=>v.w>=2&&v.w<=3000;/* 大手だけ、無人だけにならないように */
+const pool=[...one.filter(mid),...one.filter(v=>!mid(v))].slice(0,60).map(v=>v.id);if(!pool.length)throw Error('今ライブ中の配信が見つかりませんでした。少し待ってください。');save('pool',{at:Date.now(),ids:pool});return mix(pool)};
+/* 港に入る直前に、まだライブ中かをもう一度見る（5本ずつ）。候補を使い切ったら、3回までさがし直す */
+const REFILL=3;
+const nextLive=async()=>{const a=s;for(;;){while(a.ids.length){const ask=a.ids.splice(0,5),got=await look(ask);a.n.gone+=ask.length-got.length;
+const v=mix(got.filter(v=>!DEAD.has(v.id)&&!(Date.now()-BEEN.get(v.id)<36e5)));if(v.length){a.ids.unshift(...v.slice(1).map(o=>o.id));return v[0]}}
+if(a.end||a.refill>=REFILL)return null;a.refill++;a.ids=(await gather(true)).filter(i=>!DEAD.has(i)&&!(Date.now()-BEEN.get(i)<36e5))}};
+
+/* ---------- YouTubeの公式の再生画面（IFrame Player API）。上には何も重ねない ---------- */
+let yt=null,ytUp;const ytReady=new Promise(r=>ytUp=r);window.onYouTubeIframeAPIReady=()=>ytUp();
+const play=id=>{$('cv').hidden=true;$('yt').hidden=false;if(yt){if(yt.loadVideoById)yt.loadVideoById(id);return}
+yt=new YT.Player('ytp',{width:'100%',height:'100%',videoId:id,playerVars:{autoplay:1,mute:1,playsinline:1,controls:1,rel:0,origin:location.origin},events:{
+onReady:e=>{e.target.mute();e.target.playVideo()},
+onStateChange:e=>{if(!s||s.end)return;if(e.data===1&&s.ph==='load')arrive();else if(e.data===0&&(s.ph==='see'||s.ph==='vote'||s.ph==='load'))skip('配信が終わったので、次へ向かいます')},
+onError:()=>{if(s&&!s.end&&(s.ph==='load'||s.ph==='see'||s.ph==='vote'))skip('この配信はここでは流せません。次へ向かいます')},
+onAutoplayBlocked:()=>{if(s&&s.ph==='load'){s.wait=45;$('q').textContent='映像の再生ボタンを押してください'}}}})};
+const hush=()=>{try{yt?.stopVideo?.()}catch{}$('yt').hidden=true;$('cv').hidden=false};
+const sndUi=()=>{let m=true;try{if(yt?.isMuted)m=yt.isMuted()}catch{}$('snd').textContent=m?'音を出す':'音を消す'};
+
+/* ---------- 足あと：自分のコメントを、端末にだけ30日残す。同じチャンネルにまた来たときに出す ---------- */
+const DAY=864e5,KEEP=30*DAY;
+const foots=()=>{const a=load('foot');return Array.isArray(a)?a.filter(o=>o&&typeof o.c==='string'&&typeof o.t==='string'&&Date.now()-o.at<KEEP):[]};
+const footAdd=(c,t)=>save('foot',[...foots(),{c,t,at:Date.now()}].slice(-300));
+const ago=at=>{const d=Math.floor((Date.now()-at)/DAY);return d<1?'きょう':d===1?'きのう':`${d}日前`};
+
+/* ---------- 画面の部品 ---------- */
+const open=id=>{const d=$(id);if(!d.open)d.showModal()};
+const show=id=>{for(const k of['gate','sail','port'])$(k).hidden=k!==id;scrollTo(0,0)};
+for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()});
+const yurl=id=>'https://www.youtube.com/watch?v='+encodeURIComponent(id);
+const link=(a,id)=>{if(id)a.href=yurl(id);else a.removeAttribute('href')};
+
+/* ---------- 航海 ---------- */
+/* s.ph: move=海の上（次の港をさがす） load=再生画面を読みこみ中 see=見ている vote=投票中 */
+let s=null,raf=0,last=0,bubT=0;
+const line=(type,who,text,force)=>{const p=document.createElement('p');p.className=type;if(who){const b=document.createElement('b');b.textContent=who;p.append(b)}p.append(text);const l=$('log'),near=l.scrollHeight-l.scrollTop-l.clientHeight<90;l.append(p);while(l.childElementCount>140)l.firstChild.remove();if(near||force||type==='me')l.scrollTop=l.scrollHeight};
+const note=t=>line('sys','',t,true);
+const hop=e=>{e.classList.remove('hop');void e.offsetWidth;e.classList.add('hop')};
+const bubble=(el,text)=>{const b=$('bub');b.textContent=text;b.hidden=false;const W=$('deck').clientWidth,c=el.offsetLeft+$('ppl').offsetLeft+el.offsetWidth/2;b.style.left=Math.max(6,Math.min(W-b.offsetWidth-6,c-b.offsetWidth/2))+'px';hop(el);bubT=2.8};
+/* 話すのは、船長と自分だけ。台本の乗客はいない */
+const capt=text=>{line('cap','船長',text);bubble($('ppl').children[0],text)};
+const mine=text=>{line('me',st.me.n,text);if(s.now)s.now.com++;bubble($('ppl').children[1],text)};
+const at=(sec,fn)=>s.q.push({at:s.pt+sec,fn});
+const head=()=>{const v=s.v0,nx=s.nx;$('ttl').textContent=v?v.n:'海の上を移動中';link($('ttl'),v&&v.id);link($('bOff'),v&&v.id);
+$('cnt').textContent=v?`${v.ch}・${v.w==null?'視聴数は非公開':`視聴 ${v.w.toLocaleString()}人`}`:nx?`次の港は「${nx.n}」`:'次の港をさがしています'};
+const clock=()=>{const r=Math.max(0,Math.ceil(LEN-s.t));$('left').textContent=`残り ${r/60|0}:${String(r%60).padStart(2,'0')}`;const b=$('bt');if(b)b.style.left=Math.min(100,s.t/LEN*100)+'%'};
+const way=()=>{$('way').innerHTML='<i></i>'+s.log.map(l=>`<b class="${l.done?'fin':''}" style="left:${Math.min(100,l.x/LEN*100)}%"></b>`).join('')+SHIPICON;clock()};
+const bar=()=>{const on=s.ph==='vote',e=s.now?s.now.ext:0;$('two').hidden=!on;$('chips').hidden=on;
+if(on)for(const k of[0,1]){const b=$('v'+k);b.style.setProperty('--w',(s.my===k?100:0)+'%');b.setAttribute('aria-pressed',String(s.my===k))}
+if(!(s.ph==='load'&&s.wait>20))$('q').textContent=on?(s.my==null?'投票中。あなたが決めます':s.my?'あなたの1票：もっと見る':'あなたの1票：次へ行く'):s.ph==='move'?'次の港へ移動中':s.ph==='load'?'配信を読みこんでいます':e===0?'ひとりで見ています':e<MAXEXT?`延長中（${e}回目）`:'最後の延長です';
+const r=Math.max(0,Math.ceil((on?VOTE:e?EXT:SEE)-s.pt));$('sec').textContent=on?`あと${r}秒`:s.ph==='see'?(e>=MAXEXT?`完走まで${r}秒`:`投票まで${r}秒`):''};
+/* 海へ出て、次の港をさがす */
+const sail=()=>{if(LEN-s.t<MOVE+6)return dock();hush();s.ph='move';s.pt=0;s.q=[];s.my=null;s.v0=null;s.now=null;s.nx=undefined;s.wait=12;head();bar();
+const a=s;nextLive().then(v=>{if(s===a&&!a.end){a.nx=v;head()}},e=>{if(s===a)dock(e.message)})};
+/* 港に入る：再生画面を読みこむ。再生が始まったら arrive、始まらなければ skip */
+const enter=()=>{s.v0=s.nx;s.ph='load';s.pt=0;head();bar();play(s.v0.id)};
+const arrive=()=>{const v=s.v0;s.ph='see';s.pt=0;s.q=[];s.my=null;s.n.ok++;BEEN.set(v.id,Date.now());s.now={id:v.id,n:v.n,ch:v.ch,cid:v.cid,ext:0,done:false,cut:false,com:0,x:s.t};s.log.push(s.now);head();way();
+line('sys','',`${s.log.length}番目の港「${v.n}」に入港しました`);
+for(const o of foots().filter(o=>o.c===v.cid).slice(-3))line('foot',`あなたの足あと（${ago(o.at)}）`,o.t);
+if(s.log.length===1)at(4,()=>capt(`${SEE}秒見たら投票です。もっと見るか、次へ行くかを決めます。`));
+else if(LEN-s.t<SEE+VOTE)at(4,()=>capt('まもなく終点の港です。ここが最後の寄り道になります。'));
+bar()};
+/* 飛ばす。再生が始まる前なら「流せなかった」、始まった後なら「途中で終わった」に数える */
+const skip=t=>{DEAD.add(s.v0.id);if(s.ph==='load')s.n.ng++;else{s.n.cut++;if(s.now)s.now.cut=true}note(t);sail()};
+const ballot=()=>{s.ph='vote';s.pt=0;s.q=[];s.my=null;capt('投票です。あなたが決めてください。');bar()};
+const endVote=()=>{const stay=s.my===1;line('sys','',s.my==null?'投票がなかったので、次へ行きます':stay?'あなたの1票で、もう少し見ます':'あなたの1票で、次へ行きます');
+if(!stay)return sail();s.now.ext++;s.ph='see';s.pt=0;s.q=[];if(s.now.ext===MAXEXT)at(1,()=>capt('これが最後の延長です。見終わると完走です。'));bar();
+/* 延長の前に、まだライブ中かを見る */
+const a=s,id=s.v0.id;look([id]).then(v=>{if(s===a&&!a.end&&a.v0?.id===id&&(a.ph==='see'||a.ph==='vote')&&!v.length)skip('配信が終わったので、次へ向かいます')},()=>{})};
+const endSee=()=>{if(s.now.ext>=MAXEXT){s.now.done=true;capt('完走です。この配信を最後まで見ました。');[...$('ppl').children].forEach((e,i)=>setTimeout(()=>hop(e),i*70));way();return sail()}
+if(LEN-s.t<VOTE)return dock();ballot()};
+const tick=n=>{raf=requestAnimationFrame(tick);const d=Math.min(1,Math.max(0,(n-last)/1000||0));last=n;s.t+=d;s.pt+=d;
+if(bubT>0&&(bubT-=d)<=0)$('bub').hidden=true;
+for(const e of s.q)if(!e.done&&e.at<=s.pt){e.done=1;e.fn()}
+if(s.ph==='move'){if(s.pt>=MOVE){if(s.nx===null)return dock('今ライブ中の配信をすべて回りきりました。');if(s.nx)enter();else if(s.pt>25)return dock('YouTubeからの返事がありません。')}}
+else if(s.ph==='load'){if(s.pt>=s.wait)skip('配信がつながらないので、次へ向かいます')}
+else if(s.ph==='see'){if(s.t>=LEN)dock();else if(s.pt>=(s.now.ext?EXT:SEE))endSee()}
+else if(s.pt>=VOTE)endVote();
+if(s.end)return;
+if((s.ui-=d)<=0){s.ui=.2;bar();clock()}
+if(s.ph==='move'&&!(calm&&(s.sk+=d)<1)){s.sk=0;x.save();move(s.pt%3.2,s.nx?s.nx.n:'さがしています',!s.n.ok);x.restore()}};
+const deck=()=>{$('ppl').innerHTML=`<div>${CAPT}<span class="tag">船長</span></div><div class="you">${man(...LOOK[st.me.k])}<span class="tag">あなた</span></div>`};
+const start=async()=>{const tell=t=>$('lite').textContent=t;if(location.protocol==='file:')return tell('このままでは映像が流れません。サイトに置いてから開いてください。');
+KEY=$('key').value.trim()||load('key')||'';if(!KEY){$('kbox').hidden=false;$('key').focus();return tell('はじめに、Googleの鍵を貼りつけてください。')}
+LEN=+document.querySelector('[name=len]:checked').value;$('set').disabled=true;tell('今ライブ中の配信をさがしています…');
+let ids;try{ids=await gather();save('key',KEY);$('key').value='';
+if(!window.YT?.Player){const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';document.head.append(t);await Promise.race([ytReady,new Promise((_,r)=>{t.onerror=()=>r(Error('YouTubeの再生画面を読みこめませんでした。'));setTimeout(t.onerror,15000)})])}}
+catch(e){$('kbox').hidden=false;$('set').disabled=false;return tell(e.message==='Failed to fetch'?'つながりませんでした。電波を確かめてください。':e.message)}
+$('set').disabled=false;tell('');keep();gate();
+s={t:0,pt:0,ui:0,sk:1,ph:'move',q:[],log:[],ids,refill:0,my:null,now:null,v0:null,nx:undefined,wait:12,end:false,lastSend:-9e9,footTold:false,began:Date.now(),n:{ok:0,ng:0,cut:0,gone:0}};
+deck();$('log').textContent='';$('warn').textContent='';$('msg').value='';$('bub').hidden=true;sndUi();show('sail');
+line('sys','',`${st.me.n}さんが乗船しました。今、乗客はあなただけです`);
+way();sail();x.save();move(0,'さがしています',true);x.restore();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)};
+
+/* ---------- 港と航海記録 ---------- */
+const pct=n=>{const all=n.ok+n.ng;return all?Math.round(n.ng/all*100):0};
+const record=async(g,done)=>{const a=s;try{await Promise.race([document.fonts.load('400 74px "Dela Gothic One"','ヨフカシ号航海記録'),new Promise(r=>setTimeout(r,1500))])}catch{}if(s!==a)return;
+const best=g.reduce((p,q)=>q.com>p.com?q:p),list=g.slice(0,10),W=1080,H=690+list.length*76,c=document.createElement('canvas');c.width=W;c.height=H;const k=c.getContext('2d');
+const tx=(t,p,q,z,col,f='700',al='left',max=0)=>{k.fillStyle=col;k.font=`${f} ${z}px ${f==='400'?'"Dela Gothic One",':''}"Zen Kaku Gothic New",sans-serif`;k.textAlign=al;if(max&&k.measureText(t).width>max){const u=[...t];while(u.length&&k.measureText(u.join('')+'…').width>max)u.pop();t=u.join('')+'…'}k.fillText(t,p,q)};
+const sky=k.createLinearGradient(0,0,0,300);sky.addColorStop(0,'#1f6070');sky.addColorStop(1,'#f6a884');k.fillStyle=sky;k.fillRect(0,0,W,300);k.fillStyle='#ffd3a6';k.beginPath();k.arc(810,270,90,0,7);k.fill();k.fillStyle='#2b7480';k.fillRect(0,290,W,60);k.save();k.translate(800,268);k.scale(1.9,1.9);
+for(const[col,...p]of[['#e4473a',-6,-66,16,-66,14,-38,-8,-38],['#e4473a',26,-66,48,-66,46,-38,24,-38],['#fbf7ef',-60,-40,74,-40,84,-20,-70,-20],['#fbf7ef',-100,-20,110,-20,86,18,-74,18],['#d43a2e',-90,4,96,4,86,18,-74,18]]){k.fillStyle=col;k.beginPath();for(let i=0;i<p.length;i+=2)k.lineTo(p[i],p[i+1]);k.fill()}k.restore();
+k.fillStyle='#fbf7ef';k.fillRect(0,340,W,H-340);const d=new Date();
+tx('ヨフカシ号',60,128,74,'#fbf7ef','400');tx('航海記録',60,196,44,'#fbf7ef');tx(`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`,60,246,30,'#fbf7ef');
+tx(`${g.length}本のライブ配信を回りました`,60,428,46,'#17333d');tx(`ひとり旅・${done?`完走 ${done}本`:'完走なし'}`,60,482,32,'#5b7178');
+list.forEach((l,i)=>{const y=570+i*76;k.fillStyle=l.done?'#d43a2e':'#17333d';k.beginPath();k.arc(78,y-13,11,0,7);k.fill();k.fillStyle='#17333d';if(i<list.length-1)k.fillRect(75,y-13,6,76);tx(l.n,120,y,34,'#17333d','700','left',690);tx(mark(l),W-60,y,30,l.done?'#d43a2e':'#5b7178','700','right')});
+if(g.length>list.length)tx(`ほか${g.length-list.length}本`,120,570+list.length*76-28,26,'#5b7178');
+else if(best.com)tx(`いちばんコメントした港：${best.n}`,60,570+list.length*76+16,32,'#17333d','700','left',960);
+tx('ライブ配信を、船でまわる。（ひとりで試す版）',60,H-36,26,'#5b7178');
+$('pic').src=c.toDataURL('image/png');$('pic').alt=`航海記録の画像。${g.map(l=>l.n).join('、')}を回りました`;
+const txt=`ヨフカシ号で${g.length}本のライブ配信を回りました。${done?`完走は${done}本。`:''}`;
+$('copy').textContent='共有する文をコピー';$('shareTxt').hidden=true;$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('copy').textContent='コピーしました'}catch{$('shareTxt').textContent=txt;$('shareTxt').hidden=false;$('copy').textContent='上の文を長押しでコピーしてください'}}};
+const mark=l=>l.done?'完走':l.cut?'途中で終了':l.ext?`延長${l.ext}回`:'立ち寄り';
+const dock=msg=>{if(!s||s.end)return;s.end=true;cancelAnimationFrame(raf);hush();for(const d of document.querySelectorAll('dialog[open]'))d.close();
+const g=s.log,n=s.n,done=g.filter(l=>l.done).length,has=g.length>0,all=n.ok+n.ng;show('port');
+$('sum').textContent=(msg?msg+' ':'')+(has?`今夜は${g.length}本のライブ配信を、ひとりで回りました。${done?`完走は${done}本です。`:'完走はありませんでした。'}今日はここまで。おやすみなさい。`:n.ng?'今回は、流せる配信に着けませんでした。':'どの港にも寄らずに下船しました。');
+const li=(k,v,t,cls)=>{const e=document.createElement('li'),b=document.createElement('b');if(cls)e.className=cls;e.id=k;b.textContent=v;e.append(t,b);return e};
+$('nums').replaceChildren(li('nOk',`${n.ok}本`,'流せた配信：'),li('nNg',`${n.ng}本${all?`（${all}本のうち${pct(n)}%）`:''}`,'流せなかった配信：'),li('nCut',`${n.cut}本`,'途中で終わった配信（流せた本数にふくむ）：'),li('nGone',`${n.gone}本`,'参考：港に入る前の確認で、もう終わっていた配信：','ref'));
+$('seen').replaceChildren(...g.map(l=>{const e=document.createElement('li'),a=document.createElement('a'),sm=document.createElement('small'),em=document.createElement('em');a.href=yurl(l.id);a.target='_blank';a.rel='noopener';a.textContent=l.n;sm.textContent=`${l.ch}・コメント${l.com}件`;em.textContent=mark(l);e.append(a,sm,em);return e}));
+for(const k of['pic','hold','copy','seenH'])$(k).hidden=!has;$('shareTxt').hidden=true;
+/* これまでの航海に足す（題名や人数は残さない。数だけ） */
+const old=load('log');save('log',[...(Array.isArray(old)?old:[]),{at:s.began,len:LEN/60,min:Math.round(s.t/6)/10,ok:n.ok,ng:n.ng,cut:n.cut,gone:n.gone,fin:done}].slice(-30));hist();
+if(has){$('pic').removeAttribute('src');record(g,done)}$('fin').focus({preventScroll:true})};
+
+/* ---------- 話す（40文字まで、2秒に1回まで、リンクと決めた言葉は送れない） ---------- */
+const NG=['死ね','殺す','きもい','キモい','消えろ','うざい','ウザい'];
+const speak=raw=>{if(!s||s.end)return false;const t=raw.trim().slice(0,40),w=$('warn'),now=performance.now();if(!t)return false;
+if(now-s.lastSend<2000){w.textContent='少し待ってから送ってください（2秒に1回まで）';return false}
+if(/https?:|www\.|\.(com|jp|net|tv)(\/|\b)/i.test(t)){w.textContent='リンクは送れません';return false}
+if(NG.some(k=>t.includes(k))){w.textContent='この言葉は送れません';return false}
+w.textContent='';s.lastSend=now;mine(t);
+if(s.now&&(s.ph==='see'||s.ph==='vote')){footAdd(s.now.cid,t);if(!s.footTold){s.footTold=true;note('足あとを残しました。この端末にだけ残り、同じチャンネルにまた来たときに出ます（30日で消えます）')}}
+return true};
+$('chips').innerHTML=['なにこれ','w','かわいい','すごい','拍手','まだ見たい'].map(t=>`<button type="button">${t}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b)speak(b.textContent)};
+$('send').onsubmit=e=>{e.preventDefault();if(speak($('msg').value))$('msg').value=''};
+$('v1').onclick=()=>{if(s&&s.ph==='vote'){s.my=1;bar()}};
+$('v0').onclick=()=>{if(s&&s.ph==='vote'){s.my=0;bar()}};
+
+/* ---------- 音、降りる、メニュー ---------- */
+$('snd').onclick=()=>{if(!yt?.isMuted)return;if(yt.isMuted()){yt.unMute();yt.setVolume(60)}else yt.mute();sndUi()};
+/* 降りる：YouTubeでその配信が開く。音が二重にならないよう、船の音は消す。船はそのまま進む */
+$('bOff').onclick=()=>{try{yt?.mute?.()}catch{}sndUi()};
+$('bMenu').onclick=()=>open('dMenu');
+$('mHow').onclick=()=>{$('dMenu').close();open('dHow')};
+$('mOff').onclick=()=>{$('dMenu').close();dock()};
+
+/* ---------- 乗船口 ---------- */
+const keep=()=>save('me',{n:st.me.n,k:st.me.k,len:+document.querySelector('[name=len]:checked').value});
+const face=()=>{$('pick').innerHTML=LOOK.map((l,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===st.me.k}" aria-label="すがた${i+1}">${man(...l)}</button>`).join('')};
+const gate=()=>{$('who').textContent=`「${st.me.n}」として乗ります。乗船すると、船が選んだ配信が自動で流れ、次々に切りかわります。はじめは音が出ません。`;const has=!!load('key');$('kbox').hidden=has;$('rekey').hidden=!has};
+/* これまでの航海：写して貼れる文にする。新しい順 */
+const stamp=t=>{const d=new Date(t),z=v=>String(v).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
+const hist=()=>{const a=load('log'),v=Array.isArray(a)?a.filter(o=>o&&typeof o.at==='number'):[];$('hist').hidden=!v.length;
+$('histTxt').textContent=v.slice().reverse().map(o=>`${stamp(o.at)}　${o.len}分の航海${o.min<o.len-.5?`（${o.min}分で下船）`:''}　流せた${o.ok}本　流せなかった${o.ng}本（${pct(o)}%）　途中で終わった${o.cut}本　確認で終わっていた${o.gone}本　完走${o.fin}本`).join('\n');$('histCopy').textContent='これまでの航海を写す'};
+$('histCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('histTxt').textContent);$('histCopy').textContent='写しました'}catch{$('histCopy').textContent='上の文を長押しで写してください'}};
+$('board').onsubmit=e=>{e.preventDefault();start()};
+$('lens').onchange=keep;
+$('bMe').onclick=()=>{$('nm').value=st.me.n;face();open('dMe')};
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b){st.me.k=+b.dataset.i;for(const o of $('pick').children)o.setAttribute('aria-pressed',String(o===b))}};
+$('fMe').onsubmit=e=>{e.preventDefault();st.me.n=$('nm').value.trim().slice(0,10)||'名無しの乗客';$('dMe').close();gate();keep()};
+$('bHow').onclick=()=>open('dHow');
+$('rekey').onclick=()=>{$('kbox').hidden=false;$('key').focus()};
+$('again').onclick=()=>{gate();show('gate')};
+
+/* 前回の設定をもどす。30日をすぎた足あとは、ここで消す */
+const o=load('me');if(o&&typeof o==='object'){if(typeof o.n==='string'&&o.n.trim())st.me.n=o.n.trim().slice(0,10);st.me.k=Math.abs(o.k|0)%6;const r=document.querySelector(`[name=len][value="${+o.len}"]`);if(r)r.checked=true}
+if(load('foot'))save('foot',foots());
+gate();hist();
+}</script>
+</body></html>
