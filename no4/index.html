@@ -167,7 +167,11 @@ button:disabled{opacity:.5;cursor:default}
 #send button{background:var(--red);color:#fff;padding:0 18px}
 @media(max-height:700px) and (max-width:959px){#top{padding-block:2px}#deck{height:84px;background-position:0 20px,0 20px,0 36px,0 50px}#lh{bottom:34px;height:42px;width:21px}#ppl svg{height:54px}#panel{padding-block:6px 8px}#ask{margin-bottom:4px}#chips button,#two button{height:44px}#say{padding-block:4px 8px}#log{padding-block:5px}}
 @media(max-height:600px) and (max-width:959px){#deck{height:62px;background-position:0 6px,0 6px,0 22px,0 34px}#lh{bottom:28px;height:30px;width:15px}#ppl svg{height:44px}#panel{padding-block:4px 6px}#say{padding-block:3px 5px}}
-@media(min-width:960px){#sail{grid-template:auto auto auto 1fr auto/minmax(0,1.7fr) minmax(320px,1fr);background:linear-gradient(#1f6070,#c9857a 48%,#2b7480 48.2%,#0f3a48 80%)}#top{grid-column:1/3}#tv{grid-area:2/1;width:min(100%,calc((100vh - 330px)*1.7778))}#deck{grid-area:3/1}#panel{grid-area:4/1/6/2}#log{grid-area:2/2/5/3}#say{grid-area:5/2}}
+@media(min-width:960px){#sail{grid-template:auto auto auto 1fr auto/minmax(0,1.7fr) minmax(320px,1fr);background:linear-gradient(#1f6070,#c9857a 48%,#2b7480 48.2%,#0f3a48 80%)}#top{grid-column:1/3}#tv{grid-area:2/1;width:min(100%,calc((100vh - 330px)*1.7778))}#deck{grid-area:3/1}#panel{grid-area:4/1/6/2}#log{grid-area:2/2/5/3}#say{grid-area:5/2}
+/* 小さな窓（ワイプ）：広い画面だけ。配信が切りかわってからの5秒間は、いつも、再生画面を右下に小さく出し、うしろに船の絵を見せる。
+   再生画面は200×200pxより小さくしない。再生画面の前には何も置かない（絵は、再生画面のうしろ） */
+#tv.pipok{position:relative}#tv.pipok #yt{position:absolute;top:0;right:0;width:100%;min-height:0;transition:width .45s,top .45s,right .45s}
+#tv.pip #yt{top:var(--pt);right:12px;width:var(--pw)}}
 </style>
 <section id="sail" hidden aria-label="航海中">
 <div id="top"><div id="way" role="img" aria-label="航海の進みぐあい"></div><span id="left">残り 20:00</span><button id="snd" type="button">音を出す</button><button id="bMenu" type="button">メニュー</button></div>
@@ -235,6 +239,7 @@ dialog label{font-size:14px;font-weight:700}
 <li>乗船すると、音も出ます。止めたいときは、上の「音を消す」を押してください（次に乗るときもおぼえています）。ブラウザに止められて音なしで始まったときは、「音を出す」を押してください。</li>
 <li>流せない配信や、終わった配信は、自動で飛ばします。</li>
 <li>配信の前に、YouTubeの広告が流れることがあります。広告はYouTubeが出す物で、船からは消せません。待っている間は、甲板に灯台が近づいてきます。</li>
+<li>広い画面（パソコンなど）では、配信が切りかわってからの5秒間、映像は右下の小さな窓に出ます。広告があっても無くても、同じです。</li>
 <li>配信の題名か「降りる」を押すと、YouTubeでその配信が開きます。</li>
 <li>コメントは配信者には届きません。「足あと」としてこの端末にだけ残り、同じチャンネルにまた来たときに出ます（30日で消えます）。乱暴な言葉とリンクは送れません。</li>
 <li>船は20分ごとの定期便です。毎時0分・20分・40分に港に着いて、航海は終わりです。途中で乗っても、途中で降りても大丈夫です。港に着くまで2分を切っているときは、次の便に乗ります。</li>
@@ -262,7 +267,7 @@ const $=i=>document.getElementById(i),mix=a=>a.map(v=>[Math.random(),v]).sort((p
 
 /* 時間の決まり（秒）。船は20分ごとの定期便で、毎時0分・20分・40分に港に着く（SLOT）。
    港に着くまで2分を切っていたら、次の便に乗る（LATE）。LEN は、乗ってから港に着くまでの秒 */
-const MOVE=3,SEE=40,VOTE=8,EXT=20,MAXEXT=2,ADWAIT=35,SLOT=12e5,LATE=12e4;
+const MOVE=3,SEE=40,VOTE=8,EXT=20,MAXEXT=2,ADWAIT=35,PIPSEC=5,SLOT=12e5,LATE=12e4;
 let LEN=1200;
 const arrival=now=>{let end=Math.ceil((now+1)/SLOT)*SLOT;if(end-now<LATE)end+=SLOT;return end};
 
@@ -357,7 +362,7 @@ const pickNext=async()=>{const a=s,p=a.sc;a.sc=null;if(p){const v=await p.catch(
 /* ---------- YouTubeの公式の再生画面（IFrame Player API）。上には何も重ねない ---------- */
 let yt=null,ytUp;/* 音：snd=好み（端末におぼえる。はじめは音あり） on=今音が出ているか */
 let snd=load('me')?.snd!==false,on=snd,sndAt=-9e9;const ytReady=new Promise(r=>ytUp=r);window.onYouTubeIframeAPIReady=()=>ytUp();
-const play=id=>{$('cv').hidden=true;$('yt').hidden=false;if(yt){if(yt.loadVideoById)yt.loadVideoById(id);return}
+const play=id=>{$('cv').hidden=!$('tv').classList.contains('pipok');$('yt').hidden=false;if(yt){if(yt.loadVideoById)yt.loadVideoById(id);return}
 yt=new YT.Player('ytp',{width:'100%',height:'100%',videoId:id,playerVars:{autoplay:1,mute:on?0:1,playsinline:1,controls:1,rel:0,origin:location.origin},events:{
 onReady:e=>{setSnd(on);e.target.playVideo()},
 onStateChange:e=>{if(!s||s.end)return;trace(e.data);
@@ -378,7 +383,15 @@ const peek=k=>{try{const d=yt?.getDuration?.(),c=yt?.getCurrentTime?.();trace(`�
 const TALK=['入港の合図を待っています','いかりの用意をしています','灯台の光が見えます','波はおだやかです','ロープを投げる用意です','カモメがついてきています','甲板をひとまわり見てきました','港の明かりが近づいています'];
 const lh=v=>{const e=$('lh');e.hidden=!v;e.classList.remove('in');if(v){void e.getBoundingClientRect();e.classList.add('in')}};
 const chat=()=>{if(s.ph==='load')bubble($('ppl').children[0],TALK[s.tk++%TALK.length])};
-const hush=()=>{try{yt?.stopVideo?.()}catch{}$('yt').hidden=true;$('cv').hidden=false};
+/* 小さな窓（ワイプ）。広い画面だけ。配信が切りかわってからの PIPSEC 秒は、広告があっても無くても、いつも同じ動き。
+   再生画面は 360×202px より小さくしない（決まりは200×200px以上）。大きさを変えるだけで、前には何も置かない */
+const pipFit=()=>{const tv=$('tv'),w=tv.clientWidth,ok=matchMedia('(min-width:960px)').matches&&w>=640;
+if(!ok){if(tv.classList.contains('pipok')){tv.classList.remove('pipok','pip');if(s)s.pip=0;$('cv').hidden=!$('yt').hidden}return false}
+const pw=Math.max(360,Math.round(w*.36));tv.style.setProperty('--pw',pw+'px');tv.style.setProperty('--pt',Math.round((w-pw)*.5625-12)+'px');return true};
+const pipOn=()=>{if(!pipFit())return;$('tv').classList.add('pipok','pip');s.pip=PIPSEC};
+const pipOff=()=>{s.pip=0;$('tv').classList.remove('pip')};
+addEventListener('resize',pipFit);
+const hush=()=>{$('tv').classList.remove('pipok','pip');if(s)s.pip=0;try{yt?.stopVideo?.()}catch{}$('yt').hidden=true;$('cv').hidden=false};
 /* 再生画面の方で音を変えたときも、ボタンの字を合わせる（変えた直後は、返事が古いことがあるので待つ） */
 const sndUi=()=>{try{if(yt?.isMuted&&s&&!s.end&&s.ph!=='move'&&performance.now()-sndAt>1500)on=!yt.isMuted()}catch{}$('snd').textContent=on?'音を消す':'音を出す'};
 const setSnd=v=>{on=v;sndAt=performance.now();try{if(yt?.mute){if(v){yt.unMute();yt.setVolume(60)}else yt.mute()}}catch{}sndUi()};
@@ -419,7 +432,7 @@ const r=Math.max(0,Math.ceil((on?VOTE:e?EXT:SEE)-s.pt));$('sec').textContent=on?
 const sail=()=>{if(LEN-s.t<MOVE+6)return dock();hush();lh(false);s.ph='move';s.pt=0;s.q=[];s.my=null;s.v0=null;s.now=null;s.nx=undefined;s.wait=12;head();bar();
 const a=s;pickNext().then(v=>{if(s===a&&!a.end){a.nx=v;head()}},e=>{if(s===a)dock(e.message)})};
 /* 港に入る：再生画面を読みこむ。再生が始まったら arrive、始まらなければ skip */
-const enter=()=>{s.v0=s.nx;s.ph='load';s.pt=0;head();bar();s.dbg.push({at:performance.now(),e:[]});s.q=[];lh(true);for(const t of[3.2,7.5,12,17,22,27,32])at(t,chat);at(2,()=>peek(2));at(5,()=>peek(5));play(s.v0.id)};
+const enter=()=>{s.v0=s.nx;s.ph='load';s.pt=0;head();bar();s.dbg.push({at:performance.now(),e:[]});s.q=[];lh(true);for(const t of[3.2,7.5,12,17,22,27,32])at(t,chat);at(2,()=>peek(2));at(5,()=>peek(5));pipOn();play(s.v0.id)};
 const arrive=()=>{lh(false);const v=s.v0;s.ph='see';s.pt=0;s.q=[];s.my=null;s.n.ok++;BEEN.set(v.id,Date.now());tag(v.id,e=>e.b=Date.now());s.now={id:v.id,n:v.n,ch:v.ch,cid:v.cid,ext:0,done:false,cut:false,com:0,x:s.t};s.log.push(s.now);head();way();
 line('sys','',`${s.log.length}番目の港「${v.n}」に入港しました`);
 for(const o of foots().filter(o=>o.c===v.cid).slice(-3))line('foot',`あなたの足あと（${ago(o.at)}）`,o.t);
@@ -438,6 +451,7 @@ const endSee=()=>{if(s.now.ext>=MAXEXT){s.now.done=true;capt('完走です。こ
 if(LEN-s.t<VOTE)return dock();ballot()};
 const tick=n=>{raf=requestAnimationFrame(tick);const d=Math.min(1,Math.max(0,(n-last)/1000||0));last=n;s.t=(Date.now()-s.began)/1000;s.pt+=d;
 if(bubT>0&&(bubT-=d)<=0)$('bub').hidden=true;
+if(s.pip>0&&(s.pip-=d)<=0)pipOff();
 for(const e of s.q)if(!e.done&&e.at<=s.pt){e.done=1;e.fn()}
 /* 港に着く時刻が来たら、航海は終わり（投票の途中なら、投票が終わってから） */
 if(s.t>=LEN&&s.ph!=='vote')return dock();
@@ -447,7 +461,7 @@ else if(s.ph==='see'){if(s.pt>=(s.now.ext?EXT:SEE))endSee()}
 else if(s.pt>=VOTE)endVote();
 if(s.end)return;
 if((s.ui-=d)<=0){s.ui=.2;bar();clock();sndUi()}
-if(s.ph==='move'&&!(calm&&(s.sk+=d)<1)){s.sk=0;x.save();move(s.pt%3.2,s.nx?s.nx.n:'さがしています',!s.n.ok);x.restore()}};
+if((s.ph==='move'||s.pip>0)&&!(calm&&(s.sk+=d)<1)){s.sk=0;x.save();move((s.ph==='move'?s.pt:MOVE+PIPSEC-s.pip)%3.2,s.nx?s.nx.n:'さがしています',!s.n.ok);x.restore()}};
 const deck=()=>{$('ppl').innerHTML=`<div>${CAPT}<span class="tag">船長</span></div><div class="you">${man(...LOOK[st.me.k])}<span class="tag">あなた</span></div>`};
 const start=async()=>{const tell=t=>$('lite').textContent=t;if(location.protocol==='file:')return tell('このままでは映像が流れません。サイトに置いてから開いてください。');
 KEY=$('key').value.trim()||load('key')||'';if(!KEY){$('kbox').hidden=false;$('key').focus();return tell('はじめに、Googleの鍵を貼りつけてください。')}
@@ -458,7 +472,7 @@ if(!window.YT?.Player){const t=document.createElement('script');t.src='https://w
 catch(e){$('kbox').hidden=false;$('set').disabled=false;return tell(e.message==='Failed to fetch'?'つながりませんでした。電波を確かめてください。':e.message)}
 $('set').disabled=false;tell('');keep();gate();
 const began=Date.now(),end=arrival(began);LEN=(end-began)/1000;
-s={t:0,pt:0,ui:0,sk:1,ph:'move',q:[],log:[],ids,more:Math.max(0,f.calls-1),f,left:false,my:null,now:null,v0:null,nx:undefined,wait:12,end:false,lastSend:-9e9,footTold:false,began,lang:L,sc:null,tk:Math.floor(Math.random()*8),dbg:[],n:{ok:0,ng:0,cut:0,gone:0}};
+s={t:0,pt:0,ui:0,sk:1,ph:'move',q:[],log:[],ids,more:Math.max(0,f.calls-1),f,left:false,my:null,now:null,v0:null,nx:undefined,wait:12,end:false,lastSend:-9e9,footTold:false,began,lang:L,sc:null,pip:0,tk:Math.floor(Math.random()*8),dbg:[],n:{ok:0,ng:0,cut:0,gone:0}};
 deck();$('log').textContent='';$('warn').textContent='';$('msg').value='';$('bub').hidden=true;setSnd(snd);show('sail');
 line('sys','',`${st.me.n}さんが乗船しました。今、乗客はあなただけです`);
 line('sys','',`この便は${hm(end)}に港に着きます。${LANG[L].name}のライブを回ります`);
