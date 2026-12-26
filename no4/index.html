@@ -101,6 +101,7 @@ button:disabled{opacity:.5;cursor:default}
 <!-- 航海中 -->
 <style>
 #sail{height:100%;min-height:520px;display:grid;grid-template-rows:auto auto auto auto minmax(48px,1fr) auto;background:linear-gradient(#1f6070,#c9857a 34%,#2b7480 34.2%,#0f3a48 62%)}
+#top{grid-area:1/1}#tv{grid-area:2/1}#deck{grid-area:3/1}#panel{grid-area:4/1}#log{grid-area:5/1}#say{grid-area:6/1}
 #top{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 14px}
 #way{position:relative;flex:1;height:30px}
 #way i{position:absolute;left:0;right:0;top:21px;height:4px;border-radius:2px;background:#fbf7ef66}
@@ -139,7 +140,7 @@ button:disabled{opacity:.5;cursor:default}
 #bub{z-index:1}
 .hop{animation:hop .4s}
 @keyframes hop{40%{transform:translateY(-9px)}}
-#bub{position:absolute;top:4px;max-width:240px;background:#fff;color:var(--ink);border-radius:12px;padding:2px 10px;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bub{position:absolute;top:4px;max-width:min(300px,calc(100% - 12px));background:#fff;color:var(--ink);border-radius:12px;padding:2px 10px;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #panel{background:var(--deep);padding:8px 14px 10px}
 #ask{font-size:14px;display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}
 #q{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -151,7 +152,9 @@ button:disabled{opacity:.5;cursor:default}
 #two button{position:relative;overflow:hidden;height:50px;font-size:15px}
 #two button::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w,0%);background:#2f7480;transition:width .3s}
 #two button+button::before{background:#b5322a}
-#two span{position:relative}
+#two span,#two small{position:relative;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#two button{line-height:1.3;padding:0 8px}
+#two small{font-size:13px;font-weight:500}
 #two button[aria-pressed=true]::after{content:"";position:absolute;inset:0;border:3px solid var(--paint);border-radius:10px}
 #log{overflow-y:auto;padding:8px 14px;font-size:15px;line-height:1.45;background:var(--sea);overscroll-behavior:contain}
 #log p{margin:0 0 4px;overflow-wrap:anywhere}
@@ -171,6 +174,43 @@ button:disabled{opacity:.5;cursor:default}
 @media(max-height:700px) and (max-width:959px){#top{padding-block:2px}#deck{height:84px;background-position:0 20px,0 20px,0 36px,0 50px}#lh{bottom:34px;height:42px;width:21px}#ppl svg{height:54px}#panel{padding-block:6px 8px}#ask{margin-bottom:4px}#chips button,#two button{height:44px}#say{padding-block:4px 8px}#log{padding-block:5px}}
 @media(max-height:600px) and (max-width:959px){#deck{height:62px;background-position:0 6px,0 6px,0 22px,0 34px}#lh{bottom:28px;height:30px;width:15px}#ppl svg{height:44px}#panel{padding-block:4px 6px}#say{padding-block:3px 5px}}
 @media(min-width:960px){#sail{grid-template:auto auto auto 1fr auto/minmax(0,1.7fr) minmax(320px,1fr);background:linear-gradient(#1f6070,#c9857a 48%,#2b7480 48.2%,#0f3a48 80%)}#top{grid-column:1/3}#tv{grid-area:2/1;width:min(100%,calc((100vh - 330px)*1.7778))}#deck{grid-area:3/1}#panel{grid-area:4/1/6/2}#log{grid-area:2/2/5/3}#say{grid-area:5/2}}
+/* 行き先えらび：港に入る間だけ出る、3枚の札。ひとことの所とチャットの上に、9秒だけかぶせる（広い画面では、ひとことの所だけ）。
+   映像（再生画面）と甲板には、かからない。たて長のスマホでは、たてに3行。そのほか（広い画面・ひくい画面・大きく見る・小さい窓）では、横に3枚 */
+#helm{grid-area:4/1/6/2;position:relative;z-index:1;display:flex;flex-direction:column;background:var(--deep);padding:10px 14px 8px}
+#helm::before,#helm::after{content:"";position:absolute;inset:0 0 auto;height:4px;background:#fbf7ef33}
+#helm::after{right:auto;width:var(--w,0%);background:var(--sun);transition:width .2s linear}
+#hask{flex:none;display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:700;line-height:20px;margin-bottom:4px}
+#hq{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hsec{font-variant-numeric:tabular-nums;white-space:nowrap;flex:none;color:var(--sun)}
+#cards{flex:1 1 auto;min-height:64px;max-height:96px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);gap:6px}
+#cards button{min-height:0;padding:2px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;overflow:hidden}
+#cards button>*{flex:none;max-width:100%}
+#cards span{font-size:15px;overflow-wrap:anywhere;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#cards b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--sun)}
+/* 「人数は非公開」は、数字より長いので、小さい字にする */
+#cards b.non{font-size:13px!important;letter-spacing:-.02em;color:inherit}
+#cards small{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cards i{font-style:normal}
+#cards button[aria-pressed=true]{background:var(--paint);color:var(--ink)}
+#cards button[aria-pressed=true] b{color:var(--red)}
+#cards button:disabled{opacity:1}
+#cards.open button{animation:mekuru .35s both}
+#cards.open button:nth-child(2){animation-delay:.08s}
+#cards.open button:nth-child(3){animation-delay:.16s}
+#cards.open span{font-size:14px}
+#cards.open .lost{background:none;box-shadow:inset 0 0 0 1px #fbf7ef40;color:var(--foam)}
+@keyframes mekuru{from{transform:rotateX(90deg)}}
+#sail.steer #panel{visibility:hidden}
+/* せまい札では、めくったあとの2行目を人数だけにして、題名を3行まで見せる */
+@media(max-width:599px){#cards.open span{-webkit-line-clamp:3}#cards small i{display:none}}
+@media(max-width:599px) and (min-height:640px){#sail:not(.big):not(.mini) #cards{grid-auto-flow:row;max-height:252px}
+#sail:not(.big):not(.mini) #cards button{padding:0 12px;flex-direction:row;justify-content:space-between;gap:10px;text-align:left}
+#sail:not(.big):not(.mini) #cards span{flex:0 1 auto;font-size:17px;-webkit-line-clamp:1}
+#sail:not(.big):not(.mini) #cards b{font-size:19px}
+#sail:not(.big):not(.mini) #cards.open button{flex-direction:column;align-items:flex-start;justify-content:center;gap:0}
+#sail:not(.big):not(.mini) #cards.open span{font-size:14px}#sail:not(.big):not(.mini) #cards small i{display:inline}}
+/* たてに余りがあるスマホでは、題名を2行まで見せる */
+@media(max-width:599px) and (min-height:740px){#sail:not(.big):not(.mini) #cards.open span{-webkit-line-clamp:2}}
 /* 大きく見る：航海中の画面ごと全画面にして、映像を大きくする（船の方の全画面。YouTube の全画面ボタンとは別）。
    映像の下に、題名と投票だけを残す。再生画面の上には何も重ねない */
 #sail.big{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);min-height:0;overflow:auto;background:#0b2630}
@@ -181,9 +221,15 @@ button:disabled{opacity:.5;cursor:default}
 #sail.big #ask{flex:1;min-width:0;margin:0}
 #sail.big #two{flex:0 1 340px}
 #sail.big #two button{height:48px}
+#sail.steer.big #panel,#sail.steer.mini #panel{display:none}
+#sail.big #helm{flex-direction:row;align-items:center;gap:14px;min-height:62px;padding:8px 14px 4px}
+#sail.big #hask{flex:0 0 170px;flex-direction:column;gap:0;margin:0}#sail.big #hq{white-space:normal}
+#sail.big #cards{flex:1;min-height:0;height:50px}#sail.big #cards span{-webkit-line-clamp:1}
+@media(max-width:599px) and (min-height:561px){#sail.big #helm{flex-direction:column;align-items:stretch;gap:4px;padding-bottom:8px}#sail.big #hask{flex:none;flex-direction:row}#sail.big #cards{flex:none;height:84px}#sail.big #cards span{-webkit-line-clamp:2}#sail.big #cards.open span{-webkit-line-clamp:3}}
 /* 横向きのスマホなど、たてがせまい画面：投票を映像の右に置いて、映像を大きくする */
 @media(max-height:560px){#sail.big{grid-template:minmax(0,1fr)/minmax(0,1fr) 150px}#sail.big #top{display:none}#sail.big #tv{width:min(100%,calc((100vh - 70px)*1.7778))}
-#sail.big #panel{flex-direction:column;justify-content:center;align-items:stretch;padding:8px}#sail.big #ask{flex:none;flex-direction:column;gap:2px}#sail.big #q{white-space:normal}#sail.big #two{flex:none;grid-template-columns:1fr}}
+#sail.big #panel{flex-direction:column;justify-content:center;align-items:stretch;padding:8px}#sail.big #ask{flex:none;flex-direction:column;gap:2px}#sail.big #q{white-space:normal}#sail.big #two{flex:none;grid-template-columns:1fr}
+#sail.big #helm{flex-direction:column;justify-content:center;align-items:stretch;gap:8px;padding:8px}#sail.big #hask{flex:none}#sail.big #cards{flex:none;grid-auto-flow:row;height:186px;max-height:none}#sail.big #cards button{padding:0 5px}#sail.big #cards span{-webkit-line-clamp:2;font-size:13px}#sail.big #cards small i{display:none}}
 /* 小さな窓（ワイプ）：配信が切りかわってからの5秒間は、いつも、再生画面を右下に小さく出し、うしろに船の絵を見せる。
    再生画面は200×200pxより小さくしない（YouTube の決まり）。再生画面の前には何も置かない（絵は、再生画面のうしろ） */
 #tv.pipok{position:relative}
@@ -196,6 +242,7 @@ button:disabled{opacity:.5;cursor:default}
 #sail.mini #deck,#sail.mini #log,#sail.mini #say,#sail.mini #chips,#sail.mini #big,#sail.mini #bMenu{display:none}
 #sail.mini #tv{max-width:none;width:max(330px,min(100%,calc((100vh - 176px)*1.7778)))}
 #sail.mini #panel{min-height:62px;padding-block:6px}
+#sail.mini #helm{padding:7px 10px 5px}#sail.mini #hask{line-height:18px;margin-bottom:3px;font-size:14px}#sail.mini #cards{flex:none;min-height:0;height:54px}#sail.mini #cards button{padding:0 2px}#sail.mini #cards span{font-size:13px;line-height:1.2;-webkit-line-clamp:2}#sail.mini #cards b{font-size:16px;line-height:1.2}#sail.mini #cards.open button{padding:0 6px}#sail.mini #cards small i{display:none}
 #snd.need{background:var(--red)}
 #sail.big #bMini{display:none}
 #away{padding-top:30vh}
@@ -204,7 +251,8 @@ button:disabled{opacity:.5;cursor:default}
 <div id="top"><div id="way" role="img" aria-label="航海の進みぐあい"></div><span id="left">残り 20:00</span><button id="snd" type="button">音を出す</button><button id="bMenu" type="button">メニュー</button></div>
 <div id="tv"><canvas id="cv" width="960" height="540" role="img" aria-label="海を進む船の絵"></canvas><div id="yt" hidden><div id="ytp"></div></div><div id="cap"><b><a id="ttl" target="_blank" rel="noopener"></a></b><small id="cnt"></small><button id="big" type="button" aria-pressed="false" hidden>大きく</button><button id="bMini" type="button" hidden>小さい窓</button><a id="bOff" target="_blank" rel="noopener">降りる</a></div></div>
 <div id="deck"><div id="lh" aria-hidden="true" hidden><svg viewBox="0 0 24 48"><path d="M8 14h8l3 30H5z" fill="#fbf7ef"/><path d="M7 24h10l.6 6H6.4zM5.8 36h12.4l.5 5H5.3z" fill="#e4473a"/><path d="M7 8h10v6H7z" fill="#17333d"/><circle id="lhl" cx="12" cy="11" r="3" fill="#ffd27a"/><path d="M6 8l6-6 6 6z" fill="#e4473a"/><path d="M2 44h20v4H2z" fill="#17333d"/></svg></div><div id="ppl"></div><div id="bub" hidden></div></div>
-<div id="panel"><div id="ask"><span id="q"></span><span id="sec"></span></div><div id="chips" role="group" aria-label="ひとことを送る"></div><div id="two" hidden><button id="v1" type="button" aria-pressed="false"><span>もっと見る</span></button><button id="v0" type="button" aria-pressed="false"><span>次へ行く</span></button></div></div>
+<div id="panel"><div id="ask"><span id="q"></span><span id="sec"></span></div><div id="chips" role="group" aria-label="ひとことを送る"></div><div id="two" hidden><button id="v1" type="button" aria-pressed="false"><span>もっと見る</span></button><button id="v0" type="button" aria-pressed="false"><span>次へ行く</span><small id="to" hidden></small></button></div></div>
+<div id="helm" role="group" aria-label="この次の行き先をえらぶ" hidden><div id="hask"><span id="hq"></span><span id="hsec"></span></div><div id="cards"></div></div>
 <div id="log" role="log" tabindex="0" aria-label="甲板のチャット"></div>
 <div id="say"><p id="warn" role="status"></p><form id="send"><input id="msg" maxlength="40" placeholder="あれこれ言う（40文字まで）" aria-label="コメント" autocomplete="off" enterkeyhint="send"><button>言う</button></form></div>
 </section>
@@ -267,7 +315,8 @@ dialog label{font-size:14px;font-weight:700}
 <h2 id="dHowH">乗り方</h2>
 <ol>
 <li>船が、今放送中のYouTubeライブを選んで回ります。</li>
-<li>1つの配信を40秒見たら、8秒の投票です。「もっと見る」を押すと、20秒延長します。押さなければ、次へ行きます。</li>
+<li>港に入る間に、「この次の行き先」を3枚の札からえらびます。時間は6秒。手がかりは、ジャンルと、見ている人数だけです。押さなければ、船長が決めます。決まると札がめくれて、題名が出ます。広告があっても無くても、同じです。</li>
+<li>1つの配信を40秒見たら、8秒の投票です。「もっと見る」を押すと、20秒延長します。押さなければ、えらんでおいた次の港へ行きます。</li>
 <li>延長は2回まで。2回延長した配信は「完走」です。</li>
 <li>乗船すると、音も出ます。止めたいときは、上の「音を消す」を押してください（次に乗るときもおぼえています）。ブラウザに止められて音なしで始まったときは、「音を出す」を押してください。</li>
 <li>流せない配信や、終わった配信は、自動で飛ばします。</li>
@@ -307,7 +356,7 @@ const $=i=>document.getElementById(i)||mini?.document.getElementById(i),mix=a=>a
 
 /* 時間の決まり（秒）。船は20分ごとの定期便で、毎時0分・20分・40分に港に着く（SLOT）。
    港に着くまで2分を切っていたら、次の便に乗る（LATE）。LEN は、乗ってから港に着くまでの秒 */
-const SEE=40,VOTE=8,EXT=20,MAXEXT=2,ADWAIT=35,PIPSEC=5,SLOT=12e5,LATE=12e4;
+const SEE=40,VOTE=8,EXT=20,MAXEXT=2,ADWAIT=35,PIPSEC=5,PICK=6,FLIP=3,SLOT=12e5,LATE=12e4;
 let LEN=1200;
 const arrival=now=>{let end=Math.ceil((now+1)/SLOT)*SLOT;if(end-now<LATE)end+=SLOT;return end};
 
@@ -331,7 +380,8 @@ T=(s,a,b,z,c,al='left')=>{x.fillStyle=c;x.font=`700 ${z}px "Zen Kaku Gothic New"
 G=(a,b,y0=0,y1=360)=>{const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,y0,640,y1-y0)},
 S=Math.sin;
 const ship=(a,b,k)=>{x.save();x.translate(a,b);x.scale(k,k);P('#e4473a',-6,-66,16,-66,14,-38,-8,-38);P('#e4473a',26,-66,48,-66,46,-38,24,-38);P('#fbf7ef',-60,-40,74,-40,84,-20,-70,-20);P('#fbf7ef',-100,-20,110,-20,86,18,-74,18);P('#d43a2e',-90,4,96,4,86,18,-74,18);for(let i=0;i<7;i++)R(-50+i*17,-34,10,8,'#f2a52e');x.restore()};
-const move=(t,nx,first,cx=320,k=1)=>{G('#1f6070','#f6a884',0,210);C(470,196,44,'#ffd3a6');R(0,206,640,154,'#2b7480');for(let r=0;r<4;r++){x.fillStyle=['#2b7480','#226573','#1a5061','#0f3a48'][r];x.beginPath();x.moveTo(0,360);for(let a=0;a<=640;a+=16)x.lineTo(a,222+r*32+S(a*.02+t*(1.4+r*.4)+r)*7);x.lineTo(640,360);x.fill();if(r==1)ship(-120+t/3*880,262+S(t*3)*4,1)}const n=Math.max(4,Math.min(20,Math.floor(2*Math.min(cx,640-cx)/(26*k))));T(first?'最初の港':'次の港',cx,66,20*k,'#fbf7ef','center');const q=[...nx];T(q.length>n?q.slice(0,n-1).join('')+'…':nx,cx,108,26*k,'#fbf7ef','center')};
+/* tag＝題名の上の小さな字（最初の港、あなたがえらんだ港など） */
+const move=(t,nx,tag,cx=320,k=1)=>{G('#1f6070','#f6a884',0,210);C(470,196,44,'#ffd3a6');R(0,206,640,154,'#2b7480');for(let r=0;r<4;r++){x.fillStyle=['#2b7480','#226573','#1a5061','#0f3a48'][r];x.beginPath();x.moveTo(0,360);for(let a=0;a<=640;a+=16)x.lineTo(a,222+r*32+S(a*.02+t*(1.4+r*.4)+r)*7);x.lineTo(640,360);x.fill();if(r==1)ship(-120+t/3*880,262+S(t*3)*4,1)}const n=Math.max(4,Math.min(20,Math.floor(2*Math.min(cx,640-cx)/(26*k))));T(tag,cx,66,Math.min(20*k,1.84*Math.min(cx,640-cx)/[...tag].length),'#fbf7ef','center');const q=[...nx];T(q.length>n?q.slice(0,n-1).join('')+'…':nx,cx,108,26*k,'#fbf7ef','center')};
 
 /* ---------- 配信さがし（YouTubeの公式の窓口だけを使う） ---------- */
 /* 言葉ごとの決まり。region=検索する国 see=この国ぐにで見られる配信だけを通す words=検索の言葉。
@@ -349,9 +399,13 @@ const okay=v=>{const g=v.contentDetails?.regionRestriction;return v.snippet?.liv
    英語の船：題名とチャンネル名に、かな・漢字・ハングルなどがない。配信の言葉が書いてあれば、英語である */
 const KANA=/[\u3040-\u30ff]/,NONLATIN=/[\u0400-\u04ff\u0590-\u06ff\u0900-\u0dff\u0e00-\u0eff\u1100-\u11ff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
 const tongue=v=>{const a=(v.snippet.defaultAudioLanguage||v.snippet.defaultLanguage||'').slice(0,2).toLowerCase(),t=v.snippet.title+' '+v.snippet.channelTitle;return L==='ja'?KANA.test(t)||a==='ja':!NONLATIN.test(t)&&(!a||a==='en')};
-const slim=v=>({id:v.id,n:v.snippet.title,ch:v.snippet.channelTitle,cid:v.snippet.channelId,w:v.liveStreamingDetails?.concurrentViewers==null?null:+v.liveStreamingDetails.concurrentViewers});
+const slim=v=>({id:v.id,n:v.snippet.title,ch:v.snippet.channelTitle,cid:v.snippet.channelId,g:v.snippet.categoryId,w:v.liveStreamingDetails?.concurrentViewers==null?null:+v.liveStreamingDetails.concurrentViewers});
 const raw=async ids=>(await api('videos',{part:'snippet,liveStreamingDetails,status,contentDetails',id:ids.join(',')})).items||[];
 const look=async ids=>(await raw(ids)).filter(v=>okay(v)&&tongue(v)).map(slim);
+/* ジャンルの名前。YouTube の番号と名前の表を、そのまま使う（言葉ごとに、ページを開いている間に1回だけ聞く。1単位）。聞けなくても、航海は続ける */
+let genre={};const genreOf=new Set();
+const genres=async()=>{if(genreOf.has(L))return;const l=L;try{const r=await api('videoCategories',{part:'snippet',regionCode:LANG[l].region,hl:'ja'});for(const c of r.items||[])genre[c.id]=c.snippet.title;genreOf.add(l)}catch{}};
+const gname=o=>genre[o.g]||'ジャンル不明',heads=o=>o.w==null?'人数は非公開':`${o.w.toLocaleString()}人`;
 /* 倉庫：見つけた配信の番号を、言葉ごとに端末に持つ。放送が続くかぎり残し、乗船のたびに確かめ直す。
    1本の中身は {id, at=見つけた時刻, ok=最後に放送中と確かめた時刻, b=最後に入港した時刻, d=ここでは流せなかった}。
    題名などは持たない。24時間確かめていない物は捨てる。多くても300本 */
@@ -393,13 +447,46 @@ const probe=async()=>{if(probed)return'';probed=true;const q=LANG[L].words[0],ba
 for(const[n,o]of[['セーフサーチなし',{eventType:'live',safeSearch:'none',q}],['言葉なし',{eventType:'live',safeSearch:SAFE,q:''}],['ライブの指定なし',{safeSearch:SAFE,q}]]){
 if(!o.q)delete o.q;try{const a=(await api('search',{...base,...o})).items||[];out.push(`${n}${a.length}本（ライブ${a.filter(i=>i.snippet?.liveBroadcastContent==='live').length}本）`)}catch{out.push(`${n}は失敗`)}}
 return`　調べ：${out.join('／')}`};
-/* 港に入る直前に、まだライブ中かをもう一度見る（5本ずつ）。候補を使い切ったら、検索を足す */
-const nextLive=async()=>{const a=s;for(;;){while(a.ids.length){const ask=a.ids.splice(0,5),got=await look(ask);a.n.gone+=ask.length-got.length;
-const v=got.filter(v=>!DEAD.has(v.id)&&!(Date.now()-BEEN.get(v.id)<36e5));if(v.length){a.ids.unshift(...v.slice(1).map(o=>o.id));return v[0]}}
-if(a.end||a.more>=EXTRA)return null;a.more++;a.ids=await stockUp(true,a.f)}};
-/* 見ている間に、次の港を先に決めておく（移動の待ちを短くするため）。港に入る直前に、その1本だけもう一度確かめる */
-const scout=()=>{if(!s||s.end||s.sc||LEN-s.t<SEE+VOTE)return;s.sc=nextLive();s.sc.catch(()=>{})};
-const pickNext=async()=>{const a=s,p=a.sc;a.sc=null;if(p){const v=await p.catch(()=>undefined);if(v===null)return null;if(v){const[w]=await look([v.id]);if(w)return w;a.n.gone++}}return nextLive()};
+/* 列（ids）から、まだライブ中の配信を取り出す。1回の問い合わせ（1単位）で12本ずつ確かめ、通った物をぜんぶ返す（使わなかった物は、呼ぶ側が列の後ろにもどす）。
+   1本も無いときは、検索を足す（1回の航海で2回まで）。rest が真＝札の残りがまだあるときは、足さない */
+const fit=v=>!DEAD.has(v.id)&&!(Date.now()-BEEN.get(v.id)<36e5);
+const haul=async(min,rest)=>{const a=s,got=[];for(;;){
+while(got.length<min&&a.ids.length){const ask=a.ids.splice(0,12);let v;try{v=await look(ask)}catch(e){a.ids.unshift(...ask);if(got.length)return got;throw e}a.n.gone+=ask.length-v.length;got.push(...v.filter(fit))}
+if(got.length||rest||a.end||a.more>=EXTRA)return got;a.more++;a.ids.push(...await stockUp(true,a.f))}};
+
+/* ---------- 行き先えらび（2026-12-27。発案者の案。docs/ikisaki-erabi.md） ----------
+   港に入る間（広告が出ていることもある）に、「この次の行き先」を3枚の札からえらぶ。手がかりは、ジャンルと、見ている人数だけ。
+   PICK秒でえらぶ（押し直せる。押さなければ、船長がくじで決める）→ 札をめくって題名を出す（FLIP秒）。
+   広告は、今入る港の物。だから、今入る港は「1つ前にえらんだ港」で、ここで決めるのは「その次」。
+   広告があっても無くても、切りかわるたびに、いつも同じに出す。再生画面の上には置かない。
+   s.helm=出ている札  s.dest=決まった行き先（1番目から順。先頭が終わっていたら、次の札へ）  s.cards=次に出す札  s.seen=この航海で札に出した配信 */
+/* 札にする3本。まだ札に出していない物、人数の分かる物を先にする。その中で、できるだけジャンルを変える */
+const trio=v=>{const r=o=>(s.seen.has(o.id)?2:0)+(o.w==null?1:0),p=[],out=[];for(let t=0;t<4&&p.length<3;t++)p.push(...v.filter(o=>r(o)===t));
+for(const same of[false,true])for(const o of p)if(out.length<3&&!out.includes(o)&&(same||!out.some(q=>q.g===o.g)))out.push(o);return mix(out)};
+/* 見ている間に、その次の札にする配信をさがしておく（切りかえの待ちを短くするため） */
+const scout=()=>{if(!s||s.end||s.sc||LEN-s.t<SEE+VOTE)return;s.sc=haul(3,!!s.helm||s.dest?.length>1);s.sc.catch(()=>{})};
+/* 切りかわる時：えらんだ港が、まだライブ中かを確かめる。いっしょに、次の札の人数も新しくする（問い合わせは、合わせて1回） */
+const plan=async()=>{const a=s,live=()=>s===a&&!a.end,other=()=>a.n.ok?'船長がえらんだ港':'最初の港';
+/* 札を出している間に、入る港が流せなかった時：札はそのままにして、代わりの港へ。代わりが無ければ、今の札で決める */
+if(a.helm){const v=await haul(1,true).catch(()=>[]),to=v.shift();if(to){a.ids.push(...v.map(o=>o.id));a.tag=other();return to}
+if(!live())return null;if(a.helm?.win<0)flip();helmOff()}
+const want=a.dest||[],p=a.sc;a.dest=a.sc=null;const ask=[...want,...(p?await p.catch(()=>[]):[])].map(o=>o.id);let all=[];
+if(ask.length){const v=await look(ask);a.n.gone+=ask.length-v.length;all=v.filter(fit)}
+if(all.length<4)all.push(...await haul(4-all.length,all.length>0).catch(e=>{if(all.length)return[];throw e}));
+const to=want.map(o=>all.find(v=>v.id===o.id)).find(Boolean)||all[0];if(!to||!live())return null;
+const hit=to.id===want[0]?.id;a.tag=hit&&a.mine?'あなたがえらんだ港':other();if(want.length&&!hit)note(`えらんだ港は、もう終わっていました。「${to.n}」へ向かいます`);
+const rest=all.filter(v=>v.id!==to.id),c=a.cards=trio(rest);a.ids.push(...rest.filter(v=>!c.includes(v)).sort((p,q)=>a.seen.has(p.id)-a.seen.has(q.id)).map(v=>v.id));return to};
+const helmOn=c=>{const h=s.helm={c,my:null,win:-1,t:0};s.hm.n++;for(const o of c)s.seen.add(o.id);const e=$('cards');e.className='';
+e.replaceChildren(...c.map((o,i)=>{const b=document.createElement('button'),g=document.createElement('span'),w=document.createElement('b');b.type='button';g.textContent=gname(o);w.textContent=heads(o);if(o.w==null)w.className='non';b.append(g,w);b.onclick=()=>{if(s?.helm===h&&h.win<0){h.my=i;helmUi()}};return b}));
+$('helm').hidden=false;$('sail').classList.add('steer');bubble($('ppl').children[0],'行き先を えらんでください');helmUi()};
+const helmUi=()=>{const h=s?.helm;if(!h)return;const done=h.win>=0,r=Math.max(0,PICK-h.t);$('hq').textContent=done?`${h.my==null?'船長':'あなた'}がえらんだ、この次の行き先`:'この次の行き先は？';$('hsec').textContent=done?'':`あと${Math.ceil(r)}秒`;
+$('helm').style.setProperty('--w',(done?0:r/PICK*100)+'%');[...$('cards').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===(done?h.win:h.my))))};
+/* 決めて、札をめくる */
+const flip=()=>{const h=s.helm,c=h.c,my=h.my;h.win=my??Math.floor(Math.random()*c.length);const d=c[h.win];s.dest=[d,...mix(c.filter(o=>o!==d))];s.mine=my!=null;
+if(s.mine){s.hm.p++;const k=[...c].sort((p,q)=>q.w-p.w).indexOf(d);if(c.every(o=>o.w!=null))s.hm.k[k===0?0:k===c.length-1?2:1]++}
+[...$('cards').children].forEach((b,i)=>{const n=document.createElement('span'),m=document.createElement('small'),j=document.createElement('i');n.textContent=c[i].n;j.textContent=gname(c[i])+'・';m.append(j,heads(c[i]));b.replaceChildren(n,m);b.disabled=true;b.className=i===h.win?'won':'lost'});$('cards').className='open';
+line('sys','',`この次の行き先は「${d.n}」（${s.mine?'あなた':'船長'}がえらびました）`);bubble($('ppl').children[0],s.mine?'この次は、そこへ向かいます':'では、私がえらびます');helmUi()};
+const helmOff=()=>{if(s)s.helm=null;$('helm').hidden=true;$('sail').classList.remove('steer')};
 
 /* ---------- YouTubeの公式の再生画面（IFrame Player API）。上には何も重ねない ---------- */
 let yt=null,ytUp;/* 音：snd=好み（端末におぼえる。はじめは音あり） on=今音が出ているか */
@@ -441,7 +528,7 @@ const peek=k=>{try{const d=yt?.getDuration?.(),c=yt?.getCurrentTime?.();trace(`�
 /* 港に入るのを待つ間（読みこみや、YouTube の広告の間）の、船の方の楽しみ。再生画面の外に出す */
 const TALK=['入港の合図を待っています','いかりの用意をしています','灯台の光が見えます','波はおだやかです','ロープを投げる用意です','カモメがついてきています','甲板をひとまわり見てきました','港の明かりが近づいています'];
 const lh=v=>{const e=$('lh');e.hidden=!v;e.classList.remove('in');if(v){void e.getBoundingClientRect();e.classList.add('in')}};
-const chat=()=>{if(s.ph==='load')bubble($('ppl').children[0],TALK[s.tk++%TALK.length])};
+const chat=()=>{if(s.ph==='load'&&!s.helm)bubble($('ppl').children[0],TALK[s.tk++%TALK.length])};
 /* 大きく見る：航海中の画面（#sail）を全画面にする。スマホでたて持ちなら、できれば横向きにする。iPhone のブラウザは対応していないので、ボタンを出さない */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,FS=!!((document.fullscreenEnabled||document.webkitFullscreenEnabled)&&($('sail').requestFullscreen||$('sail').webkitRequestFullscreen));
 const bigUi=()=>{const on=fsEl()===$('sail');$('sail').classList.toggle('big',on);$('big').textContent=on?'もどす':'大きく';$('big').setAttribute('aria-pressed',on);if(!on)try{screen.orientation?.unlock?.()}catch{}pipFit()};
@@ -491,18 +578,20 @@ const head=()=>{const v=s.v0,nx=s.nx;$('ttl').textContent=v?v.n:'海の上を移
 $('cnt').textContent=v?`${v.ch}・${v.w==null?'視聴数は非公開':`視聴 ${v.w.toLocaleString()}人`}`:nx?`次の港は「${nx.n}」`:'次の港をさがしています'};
 const clock=()=>{const r=Math.max(0,Math.ceil(LEN-s.t));$('left').textContent=`残り ${r/60|0}:${String(r%60).padStart(2,'0')}`;const b=$('bt');if(b)b.style.left=Math.min(100,s.t/LEN*100)+'%'};
 const way=()=>{$('way').innerHTML='<i></i>'+s.log.map(l=>`<b class="${l.done?'fin':''}" style="left:${Math.min(100,l.x/LEN*100)}%"></b>`).join('')+SHIPICON;clock()};
-const bar=()=>{const on=s.ph==='vote',e=s.now?s.now.ext:0;$('two').hidden=!on;$('chips').hidden=on;
+const bar=()=>{const on=s.ph==='vote',e=s.now?s.now.ext:0;$('two').hidden=!on;$('chips').hidden=on;$('to').hidden=!s.dest;$('to').textContent=s.dest?`→ ${s.dest[0].n}`:'';
 if(on)for(const k of[0,1]){const b=$('v'+k);b.style.setProperty('--w',(s.my===k?100:0)+'%');b.setAttribute('aria-pressed',String(s.my===k))}
 if(!(s.ph==='load'&&s.wait>ADWAIT))$('q').textContent=on?(s.my==null?'投票中。あなたが決めます':s.my?'あなたの1票：もっと見る':'あなたの1票：次へ行く'):s.ph==='move'?'次の港へ移動中':s.ph==='load'?(s.pt>3&&s.wait===ADWAIT?'入港を待っています（広告のことも）':'港が見えてきました'):e===0?'ひとりで見ています':e<MAXEXT?`延長中（${e}回目）`:'最後の延長です';
 const r=Math.max(0,Math.ceil((on?VOTE:e?EXT:SEE)-s.pt));$('sec').textContent=on?`あと${r}秒`:s.ph==='see'?(e>=MAXEXT?`完走まで${r}秒`:`投票まで${r}秒`):''};
 /* 海へ出て、次の港をさがす */
-/* 次の港へ：前の配信が終わったら、待たずに次の配信を読みこみはじめる（移動の3秒は、2026-12-26 にやめた。次の港は、見ている間に決めてある） */
+/* 次の港へ：前の配信が終わったら、待たずに次の配信を読みこみはじめる（移動の3秒は、2026-12-26 にやめた。次の港は、1つ前の行き先えらびで決めてある） */
 const sail=()=>{if(LEN-s.t<6)return dock();hush();lh(false);pipFit();s.ph='move';s.hold=0;s.pt=0;s.mv=0;s.q=[];s.my=null;s.v0=null;s.now=null;s.nx=undefined;s.wait=12;head();bar();
-const a=s;pickNext().then(v=>{if(s===a&&!a.end){a.nx=v;head()}},e=>{if(s===a)dock(e.message)})};
+const a=s;plan().then(v=>{if(s===a&&!a.end){a.nx=v;head()}},e=>{if(s===a)dock(e.message)})};
 /* 港に入る：再生画面を読みこむ。再生が始まったら arrive、始まらなければ skip */
-const enter=()=>{s.v0=s.nx;s.ph='load';s.pt=0;head();bar();s.dbg.push({at:performance.now(),e:[]});s.q=[];s.w=null;lh(true);for(const t of[3.2,7.5,12,17,22,27,32])at(t,chat);at(2,()=>peek(2));at(5,()=>peek(5));pipOn();play(s.v0.id)};
+const enter=()=>{s.v0=s.nx;s.ph='load';s.pt=0;head();bar();s.dbg.push({at:performance.now(),e:[]});s.q=[];s.w=null;lh(true);for(const t of[3.2,7.5,12,17,22,27,32])at(t,chat);at(2,()=>peek(2));at(5,()=>peek(5));pipOn();play(s.v0.id);
+/* 次の港まで行く時間が無いとき（ここが最後の港）は、札を出さない */
+const c=s.cards;s.cards=null;if(c&&!s.helm){if(c.length>1&&LEN-s.t>=SEE+VOTE+6)helmOn(c);else s.ids.push(...c.map(o=>o.id))}};
 const arrive=()=>{lh(false);const v=s.v0;s.ph='see';s.pt=0;s.q=[];s.my=null;s.n.ok++;BEEN.set(v.id,Date.now());tag(v.id,e=>e.b=Date.now());s.now={id:v.id,n:v.n,ch:v.ch,cid:v.cid,ext:0,done:false,cut:false,com:0,x:s.t};s.log.push(s.now);head();way();
-line('sys','',`${s.log.length}番目の港「${v.n}」に入港しました`);
+line('sys','',`${s.log.length}番目の港「${v.n}」に入港しました${s.tag==='あなたがえらんだ港'?'。あなたがえらんだ港です':''}`);
 for(const o of foots().filter(o=>o.c===v.cid).slice(-3))line('foot',`あなたの足あと（${ago(o.at)}）`,o.t);
 at(6,scout);at(1,()=>vclock(1));at(15,()=>vclock(15));
 if(s.log.length===1)at(4,()=>capt(`${SEE}秒見たら投票です。もっと見るか、次へ行くかを決めます。`));
@@ -528,6 +617,7 @@ if(s.hold&&performance.now()-s.hold>ADWAIT*1e3)s.hold=0;if(!s.hold)s.pt+=d;
 if(gap>HID){s.hid+=gap;trace(`かくれ${Math.round(gap)}秒`);if(s.t>=LEN&&s.ph!=='vote')return dock(HIDMSG+'その間に、港に着く時刻になりました。');note(HIDMSG+'今、続きから進みます')}
 if(bubT>0&&(bubT-=d)<=0)$('bub').hidden=true;
 if(s.pip>0&&(s.pip-=d)<=0)pipOff();
+if(s.helm){const h=s.helm;h.t+=d;if(h.win<0&&h.t>=PICK)flip();else if(h.win>=0&&h.t>=PICK+FLIP)helmOff()}
 for(const e of s.q)if(!e.done&&e.at<=s.pt){e.done=1;e.fn()}
 /* 港に着く時刻が来たら、航海は終わり（投票の途中なら、投票が終わってから） */
 if(s.t>=LEN&&s.ph!=='vote')return dock();
@@ -536,23 +626,23 @@ else if(s.ph==='load'){if(s.pt>=s.wait)skip('配信がつながらないので�
 else if(s.ph==='see'){if(s.pt>=(s.now.ext?EXT:SEE))endSee()}
 else if(s.pt>=VOTE)endVote();
 if(s.end)return;
-if((s.ui-=d)<=0){s.ui=.2;bar();clock();sndUi()}
-if(s.ph==='move'||s.pip>0){s.mv+=d;if(!(calm&&(s.sk+=d)<1)){s.sk=0;const p=s.pip>0||pipCan;x.save();move(s.mv%3.2,s.nx?s.nx.n:'さがしています',!s.n.ok,p?pipCx:320,p?pipK:1);x.restore()}}};
+if((s.ui-=d)<=0){s.ui=.2;bar();helmUi();clock();sndUi()}
+if(s.ph==='move'||s.pip>0){s.mv+=d;if(!(calm&&(s.sk+=d)<1)){s.sk=0;const p=s.pip>0||pipCan;x.save();move(s.mv%3.2,s.nx?s.nx.n:'さがしています',s.nx?s.tag:s.n.ok?'次の港':'最初の港',p?pipCx:320,p?pipK:1);x.restore()}}};
 const deck=()=>{$('ppl').innerHTML=`<div>${CAPT}<span class="tag">船長</span></div><div class="you">${man(...LOOK[st.me.k])}<span class="tag">あなた</span></div>`};
 const start=async()=>{const tell=t=>$('lite').textContent=t;if(location.protocol==='file:')return tell('このままでは映像が流れません。サイトに置いてから開いてください。');
 KEY=$('key').value.trim()||load('key')||'';if(!KEY){$('kbox').hidden=false;$('key').focus();return tell('はじめに、Googleの鍵を貼りつけてください。')}
 L=document.querySelector('[name=lang]:checked').value;$('set').disabled=true;tell('今ライブ中の配信をさがしています…');
 const f={calls:0,got:0,fresh:0,pass:0,off:0,old:0,stock:0,log:[]};
-let ids;try{ids=await stockUp(false,f);save('key',KEY);if(!f.stock)throw Error(`使える配信が見つかりませんでした。鍵は合っています。（検索${f.calls}回：${f.log.join('／')}${await probe()}）`);$('key').value='';
+let ids;try{[ids]=await Promise.all([stockUp(false,f),genres()]);save('key',KEY);if(!f.stock)throw Error(`使える配信が見つかりませんでした。鍵は合っています。（検索${f.calls}回：${f.log.join('／')}${await probe()}）`);$('key').value='';
 if(!window.YT?.Player){const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';document.head.append(t);await Promise.race([ytReady,new Promise((_,r)=>{t.onerror=()=>r(Error('YouTubeの再生画面を読みこめませんでした。'));setTimeout(t.onerror,15000)})])}}
 catch(e){$('kbox').hidden=false;$('set').disabled=false;return tell(e.message==='Failed to fetch'?'つながりませんでした。電波を確かめてください。':e.message)}
 $('set').disabled=false;tell('');keep();gate();
 const began=Date.now(),end=arrival(began);LEN=(end-began)/1000;
-s={t:0,pt:0,ui:0,sk:1,ph:'move',q:[],log:[],ids,more:Math.max(0,f.calls-1),f,left:false,my:null,now:null,v0:null,nx:undefined,wait:12,end:false,lastSend:-9e9,footTold:false,began,lang:L,sc:null,pip:0,mv:0,tk:Math.floor(Math.random()*8),dbg:[],w:null,aw:[],hid:0,hold:0,redo:false,mini:false,n:{ok:0,ng:0,cut:0,gone:0}};
+s={t:0,pt:0,ui:0,sk:1,ph:'move',q:[],log:[],ids,more:Math.max(0,f.calls-1),f,left:false,my:null,now:null,v0:null,nx:undefined,wait:12,end:false,lastSend:-9e9,footTold:false,began,lang:L,sc:null,helm:null,dest:null,cards:null,seen:new Set(),mine:false,tag:'最初の港',hm:{n:0,p:0,k:[0,0,0]},pip:0,mv:0,tk:Math.floor(Math.random()*8),dbg:[],w:null,aw:[],hid:0,hold:0,redo:false,mini:false,n:{ok:0,ng:0,cut:0,gone:0}};
 deck();$('log').textContent='';$('warn').textContent='';$('msg').value='';$('bub').hidden=true;setSnd(snd);show('sail');
 line('sys','',`${st.me.n}さんが乗船しました。今、乗客はあなただけです`);
 line('sys','',`この便は${hm(end)}に港に着きます。${LANG[L].name}のライブを回ります`);
-way();sail();x.save();move(0,'さがしています',true);x.restore();last=performance.now();halt();frame()};
+way();sail();x.save();move(0,'さがしています','最初の港');x.restore();last=performance.now();halt();frame()};
 
 /* ---------- 港と航海記録 ---------- */
 const pct=n=>{const all=n.ok+n.ng;return all?Math.round(n.ng/all*100):0};
@@ -571,17 +661,19 @@ tx('ライブ配信を、船でまわる。（ひとりで試す版）',60,H-36,
 $('pic').src=c.toDataURL('image/png');$('pic').alt=`航海記録の画像。${g.map(l=>l.n).join('、')}を回りました`;
 const txt=`ヨフカシ号で${g.length}本のライブ配信を回りました。${done?`完走は${done}本。`:''}`;
 $('copy').textContent='共有する文をコピー';$('shareTxt').hidden=true;$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('copy').textContent='コピーしました'}catch{$('shareTxt').textContent=txt;$('shareTxt').hidden=false;$('copy').textContent='上の文を長押しでコピーしてください'}}};
+/* 行き先えらびの数：札が出た回数、押した回数、えらんだ札の人数（3枚の中で多い・中くらい・少ない） */
+const helmSum=h=>`${h.n}回のうち${h.p}回押した${h.p?`（人数の多い港${h.k[0]}回、中くらい${h.k[1]}回、少ない港${h.k[2]}回）`:''}`;
 const mark=l=>l.done?'完走':l.cut?'途中で終了':l.ext?`延長${l.ext}回`:'立ち寄り';
-const dock=msg=>{if(!s||s.end)return;s.end=true;halt();miniOff();bigOff();hush();for(const d of document.querySelectorAll('dialog[open]'))d.close();
+const dock=msg=>{if(!s||s.end)return;s.end=true;halt();helmOff();miniOff();bigOff();hush();for(const d of document.querySelectorAll('dialog[open]'))d.close();
 const g=s.log,n=s.n,f=s.f,done=g.filter(l=>l.done).length,has=g.length>0,all=n.ok+n.ng;show('port');
 $('sum').textContent=(msg?msg+' ':'')+(has?`今夜は${g.length}本のライブ配信を、ひとりで回りました。${done?`完走は${done}本です。`:'完走はありませんでした。'}今日はここまで。おやすみなさい。`:n.ng?'今回は、流せる配信に着けませんでした。':'どの港にも寄らずに下船しました。');
 const li=(k,v,t,cls)=>{const e=document.createElement('li'),b=document.createElement('b');if(cls)e.className=cls;e.id=k;b.textContent=v;e.append(t,b);return e};
 $('nums').replaceChildren(li('nOk',`${n.ok}本`,'流せた配信：'),li('nNg',`${n.ng}本${all?`（${all}本のうち${pct(n)}%）`:''}`,'流せなかった配信：'),li('nCut',`${n.cut}本`,'途中で終わった配信（流せた本数にふくむ）：'),li('nGone',`${n.gone}本`,'参考：港に入る前の確認で、もう終わっていた配信：','ref'),
-li('nFind',`${f.calls}回`,'仕入れ（検索）：','ref'),...(f.log.length?[li('nHow',f.log.join('／'),'検索ごとの本数：','ref')]:[]),li('nGot',`${f.got}本（新しい物${f.fresh}本、ふるいを通った物${f.pass}本）`,'検索で見つかった配信：','ref'),li('nOff',`${f.off}本`,'言葉がちがって外した配信：','ref'),li('nStock',`${f.stock}本（前から残っていた物${f.old}本）`,'倉庫（放送中の配信の手持ち）：','ref'),...(s.aw.length?[li('nAd',adSum(s.aw),`広告らしい長い待ち（${LONG}秒以上）：`,'ref')]:[]));
+li('nFind',`${f.calls}回`,'仕入れ（検索）：','ref'),...(f.log.length?[li('nHow',f.log.join('／'),'検索ごとの本数：','ref')]:[]),li('nGot',`${f.got}本（新しい物${f.fresh}本、ふるいを通った物${f.pass}本）`,'検索で見つかった配信：','ref'),li('nOff',`${f.off}本`,'言葉がちがって外した配信：','ref'),li('nStock',`${f.stock}本（前から残っていた物${f.old}本）`,'倉庫（放送中の配信の手持ち）：','ref'),...(s.hm.n?[li('nHelm',helmSum(s.hm),'行き先えらび：','ref')]:[]),...(s.aw.length?[li('nAd',adSum(s.aw),`広告らしい長い待ち（${LONG}秒以上）：`,'ref')]:[]));
 $('seen').replaceChildren(...g.map(l=>{const e=document.createElement('li'),a=document.createElement('a'),sm=document.createElement('small'),em=document.createElement('em');a.href=yurl(l.id);a.target='_blank';a.rel='noopener';a.textContent=l.n;sm.textContent=`${l.ch}・コメント${l.com}件`;em.textContent=mark(l);e.append(a,sm,em);return e}));
 for(const k of['pic','hold','copy','seenH'])$(k).hidden=!has;$('shareTxt').hidden=true;
 /* これまでの航海に足す（題名や人数は残さない。数だけ） */
-const old=load('log');save('log',[...(Array.isArray(old)?old:[]).map(({dbg,...o})=>o),{dbg:s.dbg.slice(0,8).map((t,i)=>`${i+1}) ${t.e.join(' ')}`).join('　'),aw:s.aw,hid:Math.round(s.hid),dev:dev()+(s.mini?'・小さい窓':''),at:s.began,min:Math.round(Math.min(s.t,LEN)/6)/10,left:s.left?1:0,lang:s.lang,ok:n.ok,ng:n.ng,cut:n.cut,gone:n.gone,fin:done,calls:f.calls,got:f.got,pass:f.pass,off:f.off,stock:f.stock,how:f.log}].slice(-30));hist();
+const old=load('log');save('log',[...(Array.isArray(old)?old:[]).map(({dbg,...o})=>o),{dbg:s.dbg.slice(0,8).map((t,i)=>`${i+1}) ${t.e.join(' ')}`).join('　'),aw:s.aw,hid:Math.round(s.hid),dev:dev()+(s.mini?'・小さい窓':''),at:s.began,min:Math.round(Math.min(s.t,LEN)/6)/10,left:s.left?1:0,lang:s.lang,ok:n.ok,ng:n.ng,cut:n.cut,gone:n.gone,fin:done,ex:g.reduce((p,l)=>p+l.ext,0),hm:s.hm,calls:f.calls,got:f.got,pass:f.pass,off:f.off,stock:f.stock,how:f.log}].slice(-30));hist();
 if(has){$('pic').removeAttribute('src');record(g,done)}$('fin').focus({preventScroll:true})};
 
 /* ---------- 話す（40文字まで、2秒に1回まで、リンクと決めた言葉は送れない） ---------- */
@@ -638,7 +730,7 @@ const gate=()=>{nextUi();$('who').textContent=`「${st.me.n}」として乗り�
 /* これまでの航海：写して貼れる文にする。新しい順 */
 const stamp=t=>{const d=new Date(t),z=v=>String(v).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
 const hist=()=>{const a=load('log'),v=Array.isArray(a)?a.filter(o=>o&&typeof o.at==='number'):[];$('hist').hidden=!v.length;
-$('histTxt').textContent=v.slice().reverse().map(o=>`${stamp(o.at)}　${o.calls==null?`${o.len}分の航海`:`20分の定期便（${o.min}分乗船${o.left?'・途中で下船':''}）　${LANG[o.lang]?.name||''}のライブ`}　流せた${o.ok}本　流せなかった${o.ng}本（${pct(o)}%）　途中で終わった${o.cut}本　確認で終わっていた${o.gone}本　完走${o.fin}本${o.calls==null?'':`　仕入れ${o.calls}回　見つかった${o.got}本　通った${o.pass}本　言葉ちがい${o.off}本　倉庫${o.stock}本${o.how?.length?`　検索ごと：${o.how.join('／')}`:''}`}${Array.isArray(o.aw)&&o.aw.length?`　長い待ち（${LONG}秒以上）：${adSum(o.aw)}［${secs(o.aw).join(' ')}］　${o.dev}`:''}${o.hid?`　画面がかくれていた約${o.hid}秒`:''}`).join('\n')+(v.length&&v[v.length-1].dbg?`\n調べ用（いちばん新しい航海）：${v[v.length-1].dbg}`:'');$('histCopy').textContent='これまでの航海を写す'};
+$('histTxt').textContent=v.slice().reverse().map(o=>`${stamp(o.at)}　${o.calls==null?`${o.len}分の航海`:`20分の定期便（${o.min}分乗船${o.left?'・途中で下船':''}）　${LANG[o.lang]?.name||''}のライブ`}　流せた${o.ok}本　流せなかった${o.ng}本（${pct(o)}%）　途中で終わった${o.cut}本　確認で終わっていた${o.gone}本　完走${o.fin}本${o.ex==null?'':`　延長${o.ex}回`}${o.hm?.n?`　行き先えらび：${helmSum(o.hm)}`:''}${o.calls==null?'':`　仕入れ${o.calls}回　見つかった${o.got}本　通った${o.pass}本　言葉ちがい${o.off}本　倉庫${o.stock}本${o.how?.length?`　検索ごと：${o.how.join('／')}`:''}`}${Array.isArray(o.aw)&&o.aw.length?`　長い待ち（${LONG}秒以上）：${adSum(o.aw)}［${secs(o.aw).join(' ')}］　${o.dev}`:''}${o.hid?`　画面がかくれていた約${o.hid}秒`:''}`).join('\n')+(v.length&&v[v.length-1].dbg?`\n調べ用（いちばん新しい航海）：${v[v.length-1].dbg}`:'');$('histCopy').textContent='これまでの航海を写す'};
 $('histCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('histTxt').textContent);$('histCopy').textContent='写しました'}catch{$('histCopy').textContent='上の文を長押しで写してください'}};
 $('board').onsubmit=e=>{e.preventDefault();start()};
 $('langs').onchange=keep;
