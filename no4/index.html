@@ -284,7 +284,7 @@ const $=i=>document.getElementById(i),mix=a=>a.map(v=>[Math.random(),v]).sort((p
 
 /* 時間の決まり（秒）。船は20分ごとの定期便で、毎時0分・20分・40分に港に着く（SLOT）。
    港に着くまで2分を切っていたら、次の便に乗る（LATE）。LEN は、乗ってから港に着くまでの秒 */
-const MOVE=3,SEE=40,VOTE=8,EXT=20,MAXEXT=2,ADWAIT=35,PIPSEC=5,SLOT=12e5,LATE=12e4;
+const SEE=40,VOTE=8,EXT=20,MAXEXT=2,ADWAIT=35,PIPSEC=5,SLOT=12e5,LATE=12e4;
 let LEN=1200;
 const arrival=now=>{let end=Math.ceil((now+1)/SLOT)*SLOT;if(end-now<LATE)end+=SLOT;return end};
 
@@ -308,7 +308,7 @@ T=(s,a,b,z,c,al='left')=>{x.fillStyle=c;x.font=`700 ${z}px "Zen Kaku Gothic New"
 G=(a,b,y0=0,y1=360)=>{const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,y0,640,y1-y0)},
 S=Math.sin;
 const ship=(a,b,k)=>{x.save();x.translate(a,b);x.scale(k,k);P('#e4473a',-6,-66,16,-66,14,-38,-8,-38);P('#e4473a',26,-66,48,-66,46,-38,24,-38);P('#fbf7ef',-60,-40,74,-40,84,-20,-70,-20);P('#fbf7ef',-100,-20,110,-20,86,18,-74,18);P('#d43a2e',-90,4,96,4,86,18,-74,18);for(let i=0;i<7;i++)R(-50+i*17,-34,10,8,'#f2a52e');x.restore()};
-const move=(t,nx,first,cx=320,k=1)=>{G('#1f6070','#f6a884',0,210);C(470,196,44,'#ffd3a6');R(0,206,640,154,'#2b7480');for(let r=0;r<4;r++){x.fillStyle=['#2b7480','#226573','#1a5061','#0f3a48'][r];x.beginPath();x.moveTo(0,360);for(let a=0;a<=640;a+=16)x.lineTo(a,222+r*32+S(a*.02+t*(1.4+r*.4)+r)*7);x.lineTo(640,360);x.fill();if(r==1)ship(-120+t/MOVE*880,262+S(t*3)*4,1)}const n=Math.max(4,Math.min(20,Math.floor(2*Math.min(cx,640-cx)/(26*k))));T(first?'最初の港':'次の港',cx,66,20*k,'#fbf7ef','center');const q=[...nx];T(q.length>n?q.slice(0,n-1).join('')+'…':nx,cx,108,26*k,'#fbf7ef','center')};
+const move=(t,nx,first,cx=320,k=1)=>{G('#1f6070','#f6a884',0,210);C(470,196,44,'#ffd3a6');R(0,206,640,154,'#2b7480');for(let r=0;r<4;r++){x.fillStyle=['#2b7480','#226573','#1a5061','#0f3a48'][r];x.beginPath();x.moveTo(0,360);for(let a=0;a<=640;a+=16)x.lineTo(a,222+r*32+S(a*.02+t*(1.4+r*.4)+r)*7);x.lineTo(640,360);x.fill();if(r==1)ship(-120+t/3*880,262+S(t*3)*4,1)}const n=Math.max(4,Math.min(20,Math.floor(2*Math.min(cx,640-cx)/(26*k))));T(first?'最初の港':'次の港',cx,66,20*k,'#fbf7ef','center');const q=[...nx];T(q.length>n?q.slice(0,n-1).join('')+'…':nx,cx,108,26*k,'#fbf7ef','center')};
 
 /* ---------- 配信さがし（YouTubeの公式の窓口だけを使う） ---------- */
 /* 言葉ごとの決まり。region=検索する国 see=この国ぐにで見られる配信だけを通す words=検索の言葉。
@@ -407,8 +407,8 @@ const bigOff=()=>{if(fsEl())try{Promise.resolve((document.exitFullscreen||docume
 /* 小さな窓（ワイプ）。配信が切りかわってからの PIPSEC 秒は、広告があっても無くても、いつも同じ動き。
    広い画面：360×202px以上（16:9）。せまい画面：204×200px以上（決まりの下限は200×200px）。大きさを変えるだけで、前には何も置かない。
    pipCx・pipK は、うしろの絵の字を、窓にかくれない所へ寄せるための数 */
-let pipCx=320,pipK=1;
-const pipFit=()=>{const tv=$('tv'),w=tv.clientWidth,h=$('cv').clientHeight,wide=matchMedia('(min-width:960px)').matches&&w>=640,ok=h>=200&&(wide||w>=320);
+let pipCx=320,pipK=1,pipCan=false;
+const pipFit=()=>{const tv=$('tv'),w=tv.clientWidth,h=$('cv').clientHeight,wide=matchMedia('(min-width:960px)').matches&&w>=640,ok=h>=200&&(wide||w>=320);pipCan=ok;
 if(!ok){if(tv.classList.contains('pipok')){tv.classList.remove('pipok','pip');if(s)s.pip=0;$('cv').hidden=!$('yt').hidden}return false}
 const pw=wide?Math.max(360,Math.round(w*.36)):204,ph=wide?Math.round(pw*.5625):Math.min(204,h),m=Math.max(0,Math.min(12,Math.floor((h-ph)/2)));
 for(const[k,v]of[['pw',pw],['ph',ph],['pt',h-ph-m],['pr',m],['fh',h]])tv.style.setProperty('--'+k,v+'px');
@@ -454,7 +454,8 @@ if(on)for(const k of[0,1]){const b=$('v'+k);b.style.setProperty('--w',(s.my===k?
 if(!(s.ph==='load'&&s.wait>ADWAIT))$('q').textContent=on?(s.my==null?'投票中。あなたが決めます':s.my?'あなたの1票：もっと見る':'あなたの1票：次へ行く'):s.ph==='move'?'次の港へ移動中':s.ph==='load'?(s.pt>3&&s.wait===ADWAIT?'入港を待っています（広告のことも）':'港が見えてきました'):e===0?'ひとりで見ています':e<MAXEXT?`延長中（${e}回目）`:'最後の延長です';
 const r=Math.max(0,Math.ceil((on?VOTE:e?EXT:SEE)-s.pt));$('sec').textContent=on?`あと${r}秒`:s.ph==='see'?(e>=MAXEXT?`完走まで${r}秒`:`投票まで${r}秒`):''};
 /* 海へ出て、次の港をさがす */
-const sail=()=>{if(LEN-s.t<MOVE+6)return dock();hush();lh(false);s.ph='move';s.pt=0;s.q=[];s.my=null;s.v0=null;s.now=null;s.nx=undefined;s.wait=12;head();bar();
+/* 次の港へ：前の配信が終わったら、待たずに次の配信を読みこみはじめる（移動の3秒は、2026-12-26 にやめた。次の港は、見ている間に決めてある） */
+const sail=()=>{if(LEN-s.t<6)return dock();hush();lh(false);pipFit();s.ph='move';s.pt=0;s.mv=0;s.q=[];s.my=null;s.v0=null;s.now=null;s.nx=undefined;s.wait=12;head();bar();
 const a=s;pickNext().then(v=>{if(s===a&&!a.end){a.nx=v;head()}},e=>{if(s===a)dock(e.message)})};
 /* 港に入る：再生画面を読みこむ。再生が始まったら arrive、始まらなければ skip */
 const enter=()=>{s.v0=s.nx;s.ph='load';s.pt=0;head();bar();s.dbg.push({at:performance.now(),e:[]});s.q=[];lh(true);for(const t of[3.2,7.5,12,17,22,27,32])at(t,chat);at(2,()=>peek(2));at(5,()=>peek(5));pipOn();play(s.v0.id)};
@@ -480,13 +481,13 @@ if(s.pip>0&&(s.pip-=d)<=0)pipOff();
 for(const e of s.q)if(!e.done&&e.at<=s.pt){e.done=1;e.fn()}
 /* 港に着く時刻が来たら、航海は終わり（投票の途中なら、投票が終わってから） */
 if(s.t>=LEN&&s.ph!=='vote')return dock();
-if(s.ph==='move'){if(s.pt>=MOVE){if(s.nx===null)return dock('今ライブ中の配信をすべて回りきりました。');if(s.nx)enter();else if(s.pt>25)return dock('YouTubeからの返事がありません。')}}
+if(s.ph==='move'){if(s.nx===null)return dock('今ライブ中の配信をすべて回りきりました。');if(s.nx)enter();else if(s.pt>25)return dock('YouTubeからの返事がありません。')}
 else if(s.ph==='load'){if(s.pt>=s.wait)skip('配信がつながらないので、次へ向かいます')}
 else if(s.ph==='see'){if(s.pt>=(s.now.ext?EXT:SEE))endSee()}
 else if(s.pt>=VOTE)endVote();
 if(s.end)return;
 if((s.ui-=d)<=0){s.ui=.2;bar();clock();sndUi()}
-if((s.ph==='move'||s.pip>0)&&!(calm&&(s.sk+=d)<1)){s.sk=0;x.save();move((s.ph==='move'?s.pt:MOVE+PIPSEC-s.pip)%3.2,s.nx?s.nx.n:'さがしています',!s.n.ok,s.pip>0?pipCx:320,s.pip>0?pipK:1);x.restore()}};
+if(s.ph==='move'||s.pip>0){s.mv+=d;if(!(calm&&(s.sk+=d)<1)){s.sk=0;const p=s.pip>0||pipCan;x.save();move(s.mv%3.2,s.nx?s.nx.n:'さがしています',!s.n.ok,p?pipCx:320,p?pipK:1);x.restore()}}};
 const deck=()=>{$('ppl').innerHTML=`<div>${CAPT}<span class="tag">船長</span></div><div class="you">${man(...LOOK[st.me.k])}<span class="tag">あなた</span></div>`};
 const start=async()=>{const tell=t=>$('lite').textContent=t;if(location.protocol==='file:')return tell('このままでは映像が流れません。サイトに置いてから開いてください。');
 KEY=$('key').value.trim()||load('key')||'';if(!KEY){$('kbox').hidden=false;$('key').focus();return tell('はじめに、Googleの鍵を貼りつけてください。')}
@@ -497,7 +498,7 @@ if(!window.YT?.Player){const t=document.createElement('script');t.src='https://w
 catch(e){$('kbox').hidden=false;$('set').disabled=false;return tell(e.message==='Failed to fetch'?'つながりませんでした。電波を確かめてください。':e.message)}
 $('set').disabled=false;tell('');keep();gate();
 const began=Date.now(),end=arrival(began);LEN=(end-began)/1000;
-s={t:0,pt:0,ui:0,sk:1,ph:'move',q:[],log:[],ids,more:Math.max(0,f.calls-1),f,left:false,my:null,now:null,v0:null,nx:undefined,wait:12,end:false,lastSend:-9e9,footTold:false,began,lang:L,sc:null,pip:0,tk:Math.floor(Math.random()*8),dbg:[],n:{ok:0,ng:0,cut:0,gone:0}};
+s={t:0,pt:0,ui:0,sk:1,ph:'move',q:[],log:[],ids,more:Math.max(0,f.calls-1),f,left:false,my:null,now:null,v0:null,nx:undefined,wait:12,end:false,lastSend:-9e9,footTold:false,began,lang:L,sc:null,pip:0,mv:0,tk:Math.floor(Math.random()*8),dbg:[],n:{ok:0,ng:0,cut:0,gone:0}};
 deck();$('log').textContent='';$('warn').textContent='';$('msg').value='';$('bub').hidden=true;setSnd(snd);show('sail');
 line('sys','',`${st.me.n}さんが乗船しました。今、乗客はあなただけです`);
 line('sys','',`この便は${hm(end)}に港に着きます。${LANG[L].name}のライブを回ります`);
