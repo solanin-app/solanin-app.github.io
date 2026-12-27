@@ -94,7 +94,8 @@ button:disabled{opacity:.5;cursor:default}
 <p id="histTxt"></p>
 <button class="ghost" id="histCopy" type="button">これまでの航海を写す</button>
 </section>
-<p class="fine">このページはYouTube API Servicesを使います。乗船すると<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTubeの利用規約</a>に同意したことになります。名前、鍵、足あと、航海の数、見つけた配信の番号は、この端末にだけ保存し、運営者には送りません。YouTubeの再生画面と検索、書体の読みこみでは、Googleが情報を受け取ります。<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Googleのプライバシーポリシー</a></p>
+<button class="ghost" id="bCmp" type="button">広告くらべ（調べ用）</button>
+<p class="fine">このページはYouTube API Servicesを使います。乗船すると<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTubeの利用規約</a>に同意したことになります。名前、鍵、足あと、航海の数、広告くらべの結果、見つけた配信の番号は、この端末にだけ保存し、運営者には送りません。YouTubeの再生画面と検索、書体の読みこみでは、Googleが情報を受け取ります。<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Googleのプライバシーポリシー</a></p>
 </div>
 </main>
 
@@ -290,6 +291,34 @@ button:disabled{opacity:.5;cursor:default}
 <button class="go" id="more" type="button">次の便に乗る</button>
 <button class="ghost" id="again" type="button">乗船口にもどる</button>
 <p class="fine">この航海の数は、乗船口の「これまでの航海」に残ります。</p>
+</div></section>
+
+<!-- 広告くらべ（調べ用。訳が分かったら消す） -->
+<style>
+#cmp{min-height:100%;background:var(--sea)}
+#cmpTv{position:relative;width:100%;aspect-ratio:16/9;min-height:200px;background:#000}
+#cmpTv>*{position:absolute;inset:0;width:100%;height:100%;border:0}
+#cmpB{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#cmpB button{min-height:64px;padding:0 6px}
+#cmpAd{background:var(--red);color:#fff}
+#cmpNo{background:var(--paint);color:var(--ink)}
+#cmpQ{font-weight:700}
+.fin #cmpGo{order:1}.fin #cmpBack{order:2}
+#cmpR{font-size:14px;background:var(--deep);border-radius:10px;padding:12px;overflow-wrap:anywhere}
+</style>
+<section id="cmp" hidden aria-labelledby="cmpH"><div class="wrap">
+<h2 id="cmpH" tabindex="-1">広告くらべ</h2>
+<div id="cmpHow"><p>YouTubeの広告の出方が、再生画面の作り方で変わるかを確かめます。24本を次々に流します。音が出ます。</p>
+<p>先に広告が出たら「広告が出た」、いきなり配信が始まったら「配信が始まった」を押してください。押すと、すぐ次へ行きます。</p></div>
+<p id="cmpQ" role="status"></p>
+<div id="cmpTv" hidden></div>
+<div id="cmpB" hidden><button id="cmpAd" type="button">広告が出た</button><button id="cmpNo" type="button">配信が始まった</button></div>
+<button class="ghost" id="cmpSkip" type="button" hidden>流れない（とばす）</button>
+<button class="ghost" id="cmpStop" type="button" hidden>ここまでにする</button>
+<button class="go" id="cmpGo" type="button">はじめる</button>
+<p id="cmpR" hidden></p>
+<button class="ghost" id="cmpCopy" type="button" hidden>結果を写す</button>
+<button class="ghost" id="cmpBack" type="button">乗船口にもどる</button>
 </div></section>
 
 <!-- 小さな窓 -->
@@ -558,7 +587,7 @@ const ago=at=>{const d=Math.floor((Date.now()-at)/DAY);return d<1?'きょう':d=
 
 /* ---------- 画面の部品 ---------- */
 const open=id=>{const d=$(id);if(!d.open)d.showModal()};
-const show=id=>{for(const k of['gate','sail','port'])$(k).hidden=k!==id;scrollTo(0,0)};
+const show=id=>{for(const k of['gate','sail','port','cmp'])$(k).hidden=k!==id;scrollTo(0,0)};
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()});
 const yurl=id=>'https://www.youtube.com/watch?v='+encodeURIComponent(id);
 const link=(a,id)=>{if(id)a.href=yurl(id);else a.removeAttribute('href')};
@@ -629,12 +658,14 @@ if(s.end)return;
 if((s.ui-=d)<=0){s.ui=.2;bar();helmUi();clock();sndUi()}
 if(s.ph==='move'||s.pip>0){s.mv+=d;if(!(calm&&(s.sk+=d)<1)){s.sk=0;const p=s.pip>0||pipCan;x.save();move(s.mv%3.2,s.nx?s.nx.n:'さがしています',s.nx?s.tag:s.n.ok?'次の港':'最初の港',p?pipCx:320,p?pipK:1);x.restore()}}};
 const deck=()=>{$('ppl').innerHTML=`<div>${CAPT}<span class="tag">船長</span></div><div class="you">${man(...LOOK[st.me.k])}<span class="tag">あなた</span></div>`};
+/* YouTubeの再生画面の部品を読みこむ */
+const ytLoad=async()=>{if(window.YT?.Player)return;const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';document.head.append(t);await Promise.race([ytReady,new Promise((_,r)=>{t.onerror=()=>r(Error('YouTubeの再生画面を読みこめませんでした。'));setTimeout(t.onerror,15000)})])};
 const start=async()=>{const tell=t=>$('lite').textContent=t;if(location.protocol==='file:')return tell('このままでは映像が流れません。サイトに置いてから開いてください。');
 KEY=$('key').value.trim()||load('key')||'';if(!KEY){$('kbox').hidden=false;$('key').focus();return tell('はじめに、Googleの鍵を貼りつけてください。')}
 L=document.querySelector('[name=lang]:checked').value;$('set').disabled=true;tell('今ライブ中の配信をさがしています…');
 const f={calls:0,got:0,fresh:0,pass:0,off:0,old:0,stock:0,log:[]};
 let ids;try{[ids]=await Promise.all([stockUp(false,f),genres()]);save('key',KEY);if(!f.stock)throw Error(`使える配信が見つかりませんでした。鍵は合っています。（検索${f.calls}回：${f.log.join('／')}${await probe()}）`);$('key').value='';
-if(!window.YT?.Player){const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';document.head.append(t);await Promise.race([ytReady,new Promise((_,r)=>{t.onerror=()=>r(Error('YouTubeの再生画面を読みこめませんでした。'));setTimeout(t.onerror,15000)})])}}
+await ytLoad()}
 catch(e){$('kbox').hidden=false;$('set').disabled=false;return tell(e.message==='Failed to fetch'?'つながりませんでした。電波を確かめてください。':e.message)}
 $('set').disabled=false;tell('');keep();gate();
 const began=Date.now(),end=arrival(began);LEN=(end-began)/1000;
@@ -743,6 +774,37 @@ $('again').onclick=()=>{gate();show('gate')};
 /* 次の便に乗る：乗船口にもどって、そのまま乗る */
 $('more').onclick=()=>{gate();show('gate');start()};
 setInterval(()=>{if(!$('gate').hidden)nextUi()},15000);
+
+/* ---------- 広告くらべ（調べ用。訳が分かったら、この節と src.html の #cmp を消す） ----------
+   Stream Cruise（docs/stream-cruise.md）は、YouTube の画面を「ただ貼るだけ」で、切りかわっても広告が出なかった（発案者の気づき）。
+   その形なら広告が出ないのかを確かめる。作り方3つ×配信の種類2つを、同じ数ずつ、くじの順で流す（6本でひと組）。
+   「貼るだけ」は、配信が始まったかを知る方法が無いので、広告が出たかは、見ている人が押す。どの作り方かは、終わるまで画面に出さない */
+const CMP=24,KIND=['いつもの配信','VTuber'];let cm=null;
+const tape=(id,more)=>{const f=document.createElement('iframe');f.src=`https://www.youtube.com/embed/${id}?autoplay=1${more}`;f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.title='YouTubeの再生画面';$('cmpTv').append(f)};
+const WAY=[['今の作り方',id=>{const d=document.createElement('div'),c=cm;d.id='cmpP';$('cmpTv').append(d);const p=c.pl=new YT.Player('cmpP',{width:'100%',height:'100%',videoId:id,playerVars:{autoplay:1,mute:0,playsinline:1,controls:1,rel:0,origin:location.origin},events:{onReady:()=>{if(c.pl!==p)return;p.unMute();p.setVolume(vol);p.playVideo()},onStateChange:()=>{},onError:()=>{},onAutoplayBlocked:()=>{}}})}],
+['貼るだけ',id=>tape(id,'')],['貼るだけ・音なし',id=>tape(id,'&mute=1')]];
+const cmpClear=()=>{const p=cm?.pl;if(cm)cm.pl=null;try{p?.destroy?.()}catch{}$('cmpTv').replaceChildren()};
+/* on＝流している間  fin＝いま終わったところ（結果を写すボタンを主役にする） */
+const cmpUi=(on,fin=false)=>{for(const i of['cmpTv','cmpB','cmpSkip','cmpStop'])$(i).hidden=!on;for(const i of['cmpGo','cmpBack'])$(i).hidden=on;$('cmpHow').hidden=on||fin;$('cmp').classList.toggle('fin',fin);$('cmpGo').className=fin?'ghost':'go';$('cmpCopy').className=fin?'go':'ghost';const r=load('kurabe');$('cmpR').hidden=$('cmpCopy').hidden=on||typeof r!=='string';if(typeof r==='string')$('cmpR').textContent=r;$('cmpCopy').textContent='結果を写す'};
+const cmpNext=()=>{cmpClear();if(cm.i>=cm.o.length)return cmpEnd();const c=cm.o[cm.i];$('cmpQ').textContent=`${cm.i+1}本目／${cm.o.length}本`;cm.at=performance.now();WAY[c%3][1](cm.p[c/3|0].pop());
+/* 切りかわってすぐの、押しまちがいを防ぐ */
+for(const b of $('cmpB').children)b.disabled=true;const me=cm,i=cm.i;setTimeout(()=>{if(cm===me&&cm.i===i)for(const b of $('cmpB').children)b.disabled=false},1000)};
+const cmpTap=a=>{if(!cm)return;cm.r.push([cm.o[cm.i],a,Math.round((performance.now()-cm.at)/100)/10]);cm.i++;cmpNext()};
+/* 結果。a は 1＝広告が出た 0＝配信が始まった -1＝流れない（数に入れない） */
+const cmpEnd=()=>{cmpClear();const r=cm.r,n=(w,k)=>{const m=r.filter(([c,a])=>a>=0&&(w<0||c%3===w)&&(k<0||(c/3|0)===k));return`${m.length}本のうち広告${m.filter(([,a])=>a).length}本`};
+if(r.length)save('kurabe',`広告くらべ　${stamp(Date.now())}　${LANG[L].name}　${dev()}　${WAY.map(([t],w)=>`${t}：${n(w,-1)}（${KIND.map((k,i)=>`${k} ${n(w,i)}`).join('、')}）`).join('　')}　流れない${r.filter(([,a])=>a<0).length}本　順：${r.map(([c,a,t])=>`${'今貼無'[c%3]}${'いV'[c/3|0]}${a<0?'－':a?'広':'○'}${t}`).join(' ')}`);
+cm=null;cmpUi(false,!!r.length);$('cmpQ').textContent=r.length?'おわりです。結果を写して、教えてください。':'';$('cmpGo').textContent=r.length?'もう一度くらべる':'はじめる'};
+const cmpGo=async()=>{const tell=t=>$('cmpQ').textContent=t;KEY=load('key')||'';if(!KEY)return tell('先に、乗船口で鍵を入れて、1回乗ってください。');
+L=document.querySelector('[name=lang]:checked').value;$('cmpGo').disabled=true;tell('今ライブ中の配信をさがしています…');
+try{const f={calls:0,got:0,fresh:0,pass:0,off:0,old:0,stock:0,log:[]},a=await stockUp(false,f),r=await api('search',{part:'id',type:'video',eventType:'live',safeSearch:SAFE,maxResults:50,videoEmbeddable:'true',regionCode:LANG[L].region,relevanceLanguage:L,q:'VTuber'}),
+ids=[...new Set((r.items||[]).map(i=>i.id?.videoId))].filter(i=>i&&!a.includes(i)),seen=new Set(),v=ids.length?mix(await look(ids)).filter(v=>!seen.has(v.cid)&&seen.add(v.cid)).map(v=>v.id):[],sets=Math.min(CMP/6,Math.floor(Math.min(a.length,v.length)/3));
+if(sets<1)throw Error('くらべる配信が足りませんでした。少し待ってから、もう一度押してください。');await ytLoad();if($('cmp').hidden)return;
+cm={o:Array.from({length:sets},()=>mix([0,1,2,3,4,5])).flat(),p:[mix(a),v],r:[],i:0,at:0,pl:null};cmpUi(true);cmpNext()}
+catch(e){tell(e.message==='Failed to fetch'?'つながりませんでした。電波を確かめてください。':e.message)}finally{$('cmpGo').disabled=false}};
+$('bCmp').onclick=()=>{$('cmpQ').textContent='';cmpUi(false);show('cmp');$('cmpH').focus({preventScroll:true})};
+$('cmpGo').onclick=cmpGo;$('cmpAd').onclick=()=>cmpTap(1);$('cmpNo').onclick=()=>cmpTap(0);$('cmpSkip').onclick=()=>cmpTap(-1);$('cmpStop').onclick=()=>cmpEnd();
+$('cmpBack').onclick=()=>{gate();show('gate')};
+$('cmpCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('cmpR').textContent);$('cmpCopy').textContent='写しました'}catch{$('cmpCopy').textContent='上の文を長押しで写してください'}};
 
 /* 前回の設定をもどす。30日をすぎた足あとは、ここで消す */
 const o=load('me');if(o&&typeof o==='object'){if(typeof o.n==='string'&&o.n.trim())st.me.n=o.n.trim().slice(0,10);st.me.k=Math.abs(o.k|0)%6;const r=LANG[o.lang]&&document.querySelector(`[name=lang][value="${o.lang}"]`);if(r)r.checked=true}
