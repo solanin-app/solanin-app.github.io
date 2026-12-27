@@ -310,9 +310,9 @@ button:disabled{opacity:.5;cursor:default}
 </style>
 <section id="cmp" hidden aria-labelledby="cmpH"><div class="wrap">
 <h2 id="cmpH" tabindex="-1">広告くらべ</h2>
-<div id="cmpHow"><p>YouTubeの広告の出方が、再生画面の貼り方で変わるかを確かめます。12本を次々に流します。音が出ます（音なしの物もあります）。</p>
-<p>先に広告が出たら「広告が出た」、いきなり配信が始まったら「配信が始まった」を押してください。</p>
-<p>押した後は、さわらずに待ってください。5秒ほどで次が始まります。8秒待っても何も始まらない時は「流れない」を押してください。</p></div>
+<div id="cmpHow"><p>YouTubeの広告の出方が、再生画面の作り方や、見る端末で変わるかを確かめます。12本を次々に流します。音が出ます（iPhoneでは出ません）。</p>
+<p>先に広告が出たら「広告が出た」、いきなり配信が始まったら「配信が始まった」を押してください。押すと、次が始まります。</p>
+<p>8秒待っても何も始まらない時は「流れない」を押してください。</p></div>
 <p id="cmpQ" role="status"></p>
 <div id="cmpTv" hidden></div>
 <div id="cmpB" hidden><button id="cmpAd" type="button">広告が出た</button><button id="cmpNo" type="button">配信が始まった</button></div>
@@ -780,42 +780,45 @@ $('more').onclick=()=>{gate();show('gate');start()};
 setInterval(()=>{if(!$('gate').hidden)nextUi()},15000);
 
 /* ---------- 広告くらべ（調べ用。訳が分かったら、この節と src.html の #cmp を消す） ----------
-   Stream Cruise（docs/stream-cruise.md）は、YouTube の画面を「ただ貼るだけ」で、切りかわっても広告が出なかった（発案者の気づき）。その訳をさがす。
-   2回目（2026-12-28）は、押した直後に貼るだけの形で6本とも広告、今の作り方で6本のうち1本。「貼るだけ」が理由ではなかった。
-   ブラウザーは、人が押してから約5秒以内に貼った枠にだけ「人が押した」印（Sec-Fetch-User）を付けて送る（手元で確かめた）。
-   Stream Cruise は3分ごとに勝手に切りかわるので、印が付かない。公式の「自動で始まる埋めこみなら、ライブの広告は無効」と合う。
-   それで3回目は、押してすぐ貼る物と、印が消えてから貼る物をくらべる。印が消えた後の物は、音なし・プライバシー強化モードも試す（4本でひと組）。
-   貼るだけの形は、配信が始まったかを知る方法が無いので、広告が出たかは、見ている人が押す。
-   流れない時は、画面に何が出ているかを聞いて、同じ配信を別の貼り方で流す。3本流れなければ止める */
-const CMP=12,CMPGAP=.7,CMPREST=5.5,CMPWAIT=8,EMB=['https://www.youtube.com/embed/','https://www.youtube-nocookie.com/embed/'];let cm=null;
-/* 貼り方：[名前, 結果に出す1字, 印が消えるまで間をおくか, 住所, 住所の後ろに足す設定] */
-const WAY=[['押してすぐ','押',0,EMB[0],''],['間をおく','間',1,EMB[0],''],['間をおく・音なし','無',1,EMB[0],'&mute=1'],['間をおく・プライバシー強化','秘',1,EMB[1],'']];
-const took=from=>Math.max(0,Math.round((performance.now()-from)/100)/10),pressed=()=>!!navigator.userActivation?.isActive;
-/* 1本の中身（c）：w=貼り方 id=配信 re=流れなかった物の、もう1回 on=貼った ua=貼った時に「押した」印があったか
-   a=答え（1＝広告が出た 0＝配信が始まった -1＝流れない） t=押すまでの秒 ld=再生画面が読みこまれるまでの秒 saw=流れない時に出ていた物 */
-const paste=c=>{const f=document.createElement('iframe'),me=cm,[,,,at,more]=WAY[c.w];c.on=1;c.ua=pressed();cm.at=performance.now();f.onload=()=>{if(cm===me&&me.o[me.i]===c)c.ld??=took(me.at)};
-f.src=`${at}${c.id}?autoplay=1${more}`;f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.title='YouTubeの再生画面';$('cmpTv').append(f)};
+   Stream Cruise（docs/stream-cruise.md）は、切りかわっても広告が出なかった（発案者の気づき）。その訳をさがす。くわしくは docs/koukoku-renkei.md の1-8。
+   2回目：貼るだけは6本とも広告、今の作り方は6本のうち1本。3回目（18分後）：同じ貼るだけが9本とも広告なし、プライバシー強化だけ3本とも広告。
+   → 貼り方より、「この人に、今、広告を出すか」を YouTube が決めていそう（推測）。
+   4回目は、スマホでも試せる形。今の作り方・貼るだけ・プライバシー強化を、同じ数ずつ、くじの順で流す（3本でひと組）。
+   プライバシー強化は、だれが見ているかを使わないので、「今、広告そのものはあるか」の目じるしになる。
+   貼るだけの形は、配信が始まったかを知る方法が無いので、広告が出たかは、見ている人が押す。どの作り方かは、終わるまで画面に出さない。
+   流れない時は、画面に何が出ているかを聞いて、同じ配信を別の作り方で流す。3本流れなければ止める */
+const CMP=12,CMPGAP=.7,CMPWAIT=8;let cm=null;
+const took=from=>Math.max(0,Math.round((performance.now()-from)/100)/10);
+/* 1本の中身（c）：w=作り方 id=配信 re=流れなかった物の、もう1回 on=貼った a=答え（1＝広告が出た 0＝配信が始まった -1＝流れない） t=押すまでの秒
+   ld=再生画面が読みこまれるまでの秒 st=再生画面の最後の知らせ er=エラーの番号 saw=流れない時に出ていた物
+   iPhone・iPad は、音ありだと自動で始まらないので、どの作り方も音なしにする */
+const paste=at=>c=>{const f=document.createElement('iframe'),me=cm;f.onload=()=>{if(cm===me&&me.o[me.i]===c)c.ld??=took(me.at)};
+f.src=`https://${at}/embed/${c.id}?autoplay=1${IOS?'&mute=1&playsinline=1':''}`;f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.title='YouTubeの再生画面';$('cmpTv').append(f)};
+/* 作り方：[名前, 結果に出す1字, 再生画面を出す] */
+const WAY=[['今の作り方','今',c=>{const d=document.createElement('div'),me=cm,mine=f=>e=>{if(cm===me&&me.pl===p)f(e)};d.id='cmpP';$('cmpTv').append(d);
+const p=me.pl=new YT.Player('cmpP',{width:'100%',height:'100%',videoId:c.id,playerVars:{autoplay:1,mute:IOS?1:0,playsinline:1,controls:1,rel:0,origin:location.origin},events:{
+onReady:mine(()=>{c.ld=took(me.at);if(!IOS){p.unMute();p.setVolume(vol)}p.playVideo()}),onStateChange:mine(e=>{c.st=e.data}),onError:mine(e=>{c.er=e.data}),onAutoplayBlocked:mine(()=>{c.er='止'})}})}],
+['貼るだけ','貼',paste('www.youtube.com')],['プライバシー強化','秘',paste('www.youtube-nocookie.com')]];
 /* 広告を止めるソフトが入っていると、くらべる意味が無くなる。広告の置き場に手が届くかだけを見る（中身は使わない） */
 const guard=()=>Promise.all(['https://static.doubleclick.net/instream/ad_status.js','https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'].map(u=>fetch(u,{mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'}))).then(()=>'なさそう',()=>'入っているかも');
+const cmpClear=()=>{const p=cm?.pl;if(cm)cm.pl=null;try{p?.destroy?.()}catch{}$('cmpTv').replaceChildren()};
 /* on＝流している間  fin＝いま終わったところ（結果を写すボタンを主役にする）  ask＝流れない訳を聞いているところ */
 const cmpUi=(on,fin=false,ask=false)=>{$('cmpTv').hidden=!on;for(const i of['cmpB','cmpSkip','cmpStop'])$(i).hidden=!on||ask;$('cmpWhy').hidden=!ask;for(const i of['cmpGo','cmpBack'])$(i).hidden=on;$('cmpHow').hidden=on||fin;$('cmp').classList.toggle('fin',fin);$('cmpGo').className=fin?'ghost':'go';$('cmpCopy').className=fin?'go':'ghost';const r=load('kurabe');$('cmpR').hidden=$('cmpCopy').hidden=on||typeof r!=='string';if(typeof r==='string')$('cmpR').textContent=r;$('cmpCopy').textContent='結果を写す'};
-/* 0.1秒ごと：間をおいて貼る、ボタンを押せるようにする（切りかわってすぐの押しまちがいと、待ちが足りない「流れない」を防ぐ） */
-const cmpTick=()=>{const c=cm.o[cm.i],rest=WAY[c.w][2];if(!c.on&&took(cm.tap)>=(rest?CMPREST:CMPGAP)&&!(rest&&pressed()))paste(c);
-const t=c.on?(performance.now()-cm.at)/1000:-1,left=Math.ceil(CMPWAIT-t);$('cmpQ').textContent=`${cm.i+1}本目／${cm.o.length}本${c.on||!rest?'':'　さわらずに待ってください'}`;
+/* 0.1秒ごと：前の画面を片づけてから CMPGAP 秒おいて貼る。ボタンを押せるようにする（切りかわってすぐの押しまちがいと、待ちが足りない「流れない」を防ぐ） */
+const cmpTick=()=>{const c=cm.o[cm.i];if(!c.on&&took(cm.tap)>=CMPGAP){c.on=1;cm.at=performance.now();WAY[c.w][2](c)}
+const t=c.on?(performance.now()-cm.at)/1000:-1,left=Math.ceil(CMPWAIT-t);
 for(const b of $('cmpB').children)b.disabled=t<1;$('cmpSkip').disabled=t<CMPWAIT;$('cmpSkip').textContent=c.on&&left>0?`流れない（あと${left}秒で押せます）`:'流れない'};
-const cmpNext=()=>{$('cmpTv').replaceChildren();if(cm.i>=cm.o.length)return cmpEnd();cm.tap=performance.now();cmpUi(true);cmpTick()};
+const cmpNext=()=>{cmpClear();if(cm.i>=cm.o.length)return cmpEnd();$('cmpQ').textContent=`${cm.i+1}本目／${cm.o.length}本`;cm.tap=performance.now();cmpUi(true);cmpTick()};
 const cmpTap=(a,saw)=>{if(!cm)return;const c=cm.o[cm.i];c.a=a;c.t??=took(cm.at);c.saw=saw;cm.i++;
 if(a<0){cm.no[c.w]++;cm.bad++;if(cm.bad>2||cm.no[c.w]>2){cm.stop=true;return cmpEnd()}if(!c.re)cm.o.splice(cm.i,0,{w:c.w?0:1,id:c.id,re:1})}else cm.bad=0;cmpNext()};
-const cmpEnd=()=>{$('cmpTv').replaceChildren();clearInterval(cm.iv);const r=cm.o.slice(0,cm.i),stop=cm.stop;
-if(r.length)save('kurabe',`広告くらべ3　${stamp(Date.now())}　${LANG[L].name}　${dev()}　${WAY.map(([t],w)=>{const m=r.filter(c=>c.a>=0&&!c.re&&c.w===w);return`${t}：${m.length}本のうち広告${m.filter(c=>c.a).length}本`}).join('　')}　流れない${r.filter(c=>c.a<0).length}本　広告を止めるソフト：${cm.g}　順：${r.map(c=>`${c.re?'再':''}${WAY[c.w][1]}${c.ua===!WAY[c.w][2]?'':'！'}${c.a<0?'－'+c.saw:c.a?'広':'○'}${c.t}${c.a<0?`［読${c.ld??'なし'}］`:''}`).join(' ')}`);
+const cmpEnd=()=>{cmpClear();clearInterval(cm.iv);const r=cm.o.slice(0,cm.i),stop=cm.stop;
+if(r.length)save('kurabe',`広告くらべ4　${stamp(Date.now())}　${LANG[L].name}　${dev()}${IOS?'（音なし）':''}　${WAY.map(([t],w)=>{const m=r.filter(c=>c.a>=0&&!c.re&&c.w===w);return`${t}：${m.length}本のうち広告${m.filter(c=>c.a).length}本`}).join('　')}　流れない${r.filter(c=>c.a<0).length}本　広告を止めるソフト：${cm.g}　順：${r.map(c=>`${c.re?'再':''}${WAY[c.w][1]}${c.a<0?'－'+c.saw:c.a?'広':'○'}${c.t}${c.a<0?`［読${c.ld??'なし'}${c.w?'':` 状${c.st??'なし'}`}${c.er==null?'':` 誤${c.er}`}］`:''}`).join(' ')}`);
 cm=null;cmpUi(false,!!r.length);$('cmpQ').textContent=r.length?`${stop?'流れない物が続いたので、ここで止めました':'おわりです'}。結果を写して、教えてください。`:'';$('cmpGo').textContent=r.length?'もう一度くらべる':'はじめる'};
-const cmpGo=async()=>{const tell=t=>$('cmpQ').textContent=t;KEY=load('key')||'';if(!KEY)return tell('先に、乗船口で鍵を入れて、1回乗ってください。');
+const cmpGo=async()=>{const tell=t=>$('cmpQ').textContent=t,n=WAY.length;KEY=load('key')||'';if(!KEY)return tell('先に、乗船口で鍵を入れて、1回乗ってください。');
 L=document.querySelector('[name=lang]:checked').value;$('cmpGo').disabled=true;tell('今ライブ中の配信をさがしています…');
-try{const safe=guard(),a=mix(await stockUp(false,{calls:0,got:0,fresh:0,pass:0,off:0,old:0,stock:0,log:[]})),sets=Math.min(CMP/4,Math.floor(a.length/4));
-if(sets<1)throw Error('くらべる配信が足りませんでした。少し待ってから、もう一度押してください。');if($('cmp').hidden)return;
-/* 1本目は、押してから時間がたっているので「押してすぐ」にしない */
-const o=Array.from({length:sets},()=>mix([0,1,2,3])).flat().map(w=>({w,id:a.pop()}));if(!o[0].w)[o[0],o[1]]=[o[1],o[0]];
-const me=cm={o,i:0,at:0,tap:0,bad:0,no:[0,0,0,0],stop:false,g:'？'};safe.then(g=>me.g=g);cm.iv=setInterval(cmpTick,100);cmpNext()}
+try{const safe=guard(),a=mix(await stockUp(false,{calls:0,got:0,fresh:0,pass:0,off:0,old:0,stock:0,log:[]})),sets=Math.min(CMP/n,Math.floor(a.length/n));
+if(sets<1)throw Error('くらべる配信が足りませんでした。少し待ってから、もう一度押してください。');await ytLoad();if($('cmp').hidden)return;
+const me=cm={o:Array.from({length:sets},()=>mix(WAY.map((_,w)=>w))).flat().map(w=>({w,id:a.pop()})),i:0,at:0,tap:0,pl:null,bad:0,no:WAY.map(()=>0),stop:false,g:'？'};safe.then(g=>me.g=g);cm.iv=setInterval(cmpTick,100);cmpNext()}
 catch(e){tell(e.message==='Failed to fetch'?'つながりませんでした。電波を確かめてください。':e.message)}finally{$('cmpGo').disabled=false}};
 $('bCmp').onclick=()=>{$('cmpQ').textContent='';cmpUi(false);show('cmp');$('cmpH').focus({preventScroll:true})};
 $('cmpGo').onclick=cmpGo;$('cmpAd').onclick=()=>cmpTap(1);$('cmpNo').onclick=()=>cmpTap(0);$('cmpStop').onclick=()=>cmpEnd();
