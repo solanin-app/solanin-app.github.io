@@ -305,14 +305,16 @@ button:disabled{opacity:.5;cursor:default}
 #cmpAd{background:var(--red);color:#fff}
 #cmpNo{background:var(--paint);color:var(--ink)}
 #cmpQ{font-weight:700}
+#cmpU{display:block;width:100%;margin-top:8px;padding:10px;font:inherit;font-size:16px;line-height:1.5;color:var(--ink);background:var(--paint);border:0;border-radius:10px;resize:vertical}
 .fin #cmpGo{order:1}.fin #cmpBack{order:2}
 #cmpR{font-size:14px;background:var(--deep);border-radius:10px;padding:12px;overflow-wrap:anywhere}
 </style>
 <section id="cmp" hidden aria-labelledby="cmpH"><div class="wrap">
 <h2 id="cmpH" tabindex="-1">広告くらべ</h2>
-<div id="cmpHow"><p>YouTubeの広告の出方が、再生画面の作り方や、見る端末で変わるかを確かめます。12本を次々に流します。音が出ます（iPhoneでは出ません）。</p>
+<div id="cmpHow"><p>YouTubeの広告の出方が、再生画面の作り方や、見る端末で変わるかを確かめます。12本ほどを次々に流します。音が出ます（iPhoneでは出ません）。</p>
 <p>先に広告が出たら「広告が出た」、いきなり配信が始まったら「配信が始まった」を押してください。押すと、次が始まります。</p>
 <p>8秒待っても何も始まらない時は「流れない」を押してください。</p></div>
+<div id="cmpX"><label for="cmpU">Stream Cruise の再生画面の住所（https://www.youtube.com/embed/ で始まる文）を貼ると、向こうの配信も流してくらべます。3本まで。その時は、押したあと5秒ほど、さわらずに待ちます。貼らなくても、できます。</label><textarea id="cmpU" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></div>
 <p id="cmpQ" role="status"></p>
 <div id="cmpTv" hidden></div>
 <div id="cmpB" hidden><button id="cmpAd" type="button">広告が出た</button><button id="cmpNo" type="button">配信が始まった</button></div>
@@ -786,39 +788,53 @@ setInterval(()=>{if(!$('gate').hidden)nextUi()},15000);
    4回目は、スマホでも試せる形。今の作り方・貼るだけ・プライバシー強化を、同じ数ずつ、くじの順で流す（3本でひと組）。
    プライバシー強化は、だれが見ているかを使わないので、「今、広告そのものはあるか」の目じるしになる。
    貼るだけの形は、配信が始まったかを知る方法が無いので、広告が出たかは、見ている人が押す。どの作り方かは、終わるまで画面に出さない。
-   流れない時は、画面に何が出ているかを聞いて、同じ配信を別の作り方で流す。3本流れなければ止める */
-const CMP=12,CMPGAP=.7,CMPWAIT=8;let cm=null;
+   流れない時は、画面に何が出ているかを聞いて、同じ配信を別の作り方で流す。3本流れなければ止める
+   5回目：Stream Cruise の再生画面の行（<iframe …>。発案者が、開発者モードで写す）を貼ると、向こうで流れていた配信を、向こうと同じ設定のまま、うちで流す。
+   うちの配信も同じ設定で流し、「流す配信の違い」と「サイトの違い」を分ける。向こうはだれも押さずに切りかわるので、こちらも、人が押した印（約5秒で消える）が
+   消えてから貼る。くらべる相手に、押してすぐ貼る物も2本まぜる（p=1） */
+const CMP=12,CMPGAP=.7,CMPREST=5.5,CMPWAIT=8;let cm=null;
 const took=from=>Math.max(0,Math.round((performance.now()-from)/100)/10);
-/* 1本の中身（c）：w=作り方 id=配信 re=流れなかった物の、もう1回 on=貼った a=答え（1＝広告が出た 0＝配信が始まった -1＝流れない） t=押すまでの秒
+/* 1本の中身（c）：w=作り方 id=配信 u=貼る住所 g=向こうの配信なら1 re=流れなかった物の、もう1回 on=貼った a=答え（1＝広告が出た 0＝配信が始まった -1＝流れない） t=押すまでの秒
    ld=再生画面が読みこまれるまでの秒 st=再生画面の最後の知らせ er=エラーの番号 saw=流れない時に出ていた物
    iPhone・iPad は、音ありだと自動で始まらないので、どの作り方も音なしにする */
-const paste=at=>c=>{const f=document.createElement('iframe'),me=cm;f.onload=()=>{if(cm===me&&me.o[me.i]===c)c.ld??=took(me.at)};
-f.src=`https://${at}/embed/${c.id}?autoplay=1${IOS?'&mute=1&playsinline=1':''}`;f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.title='YouTubeの再生画面';$('cmpTv').append(f)};
+const paste=at=>c=>{const f=document.createElement('iframe'),me=cm,u=new URL(c.u);if(at)u.host=at;if(IOS)for(const k of['mute','playsinline'])u.searchParams.set(k,1);f.onload=()=>{if(cm===me&&me.o[me.i]===c)c.ld??=took(me.at)};
+f.src=u.href;f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.title='YouTubeの再生画面';$('cmpTv').append(f)};
 /* 作り方：[名前, 結果に出す1字, 再生画面を出す] */
 const WAY=[['今の作り方','今',c=>{const d=document.createElement('div'),me=cm,mine=f=>e=>{if(cm===me&&me.pl===p)f(e)};d.id='cmpP';$('cmpTv').append(d);
 const p=me.pl=new YT.Player('cmpP',{width:'100%',height:'100%',videoId:c.id,playerVars:{autoplay:1,mute:IOS?1:0,playsinline:1,controls:1,rel:0,origin:location.origin},events:{
 onReady:mine(()=>{c.ld=took(me.at);if(!IOS){p.unMute();p.setVolume(vol)}p.playVideo()}),onStateChange:mine(e=>{c.st=e.data}),onError:mine(e=>{c.er=e.data}),onAutoplayBlocked:mine(()=>{c.er='止'})}})}],
-['貼るだけ','貼',paste('www.youtube.com')],['プライバシー強化','秘',paste('www.youtube-nocookie.com')]];
+['貼るだけ','貼',paste()],['プライバシー強化','秘',paste('www.youtube-nocookie.com')]];
+/* 貼ってもらった文から、YouTube の再生画面の住所をぬき出す（3本まで）。写し方によって & の書き方がちがうので、もどす */
+const theirs=t=>[...new Set([...t.replace(/&amp;|\\u0026/g,'&').matchAll(/https:\/\/www\.youtube(?:-nocookie)?\.com\/embed\/[\w-]+(?:\?[^"'\s<>\\]*)?/g)].map(m=>m[0]))].slice(0,3);
+/* 配信ごとの、放送中か・登録者数・提携の印（licensedContent）。ライブの始まる前の広告は、収益化した配信に付く。小さな配信なら広告が少ないかを見る。聞けなくても、くらべは続ける */
+const sizes=async ids=>{const out={};try{const v=await raw(ids),r=await api('channels',{part:'statistics',id:[...new Set(v.map(v=>v.snippet.channelId))].join(',')}),n=new Map((r.items||[]).map(c=>[c.id,c.statistics?.hiddenSubscriberCount?'非公開':c.statistics?.subscriberCount]));
+for(const i of v)out[i.id]={live:i.snippet.liveBroadcastContent==='live',s:(n.get(i.snippet.channelId)??'不明')+(i.contentDetails?.licensedContent?'*':'')}}catch{}return out};
 /* 広告を止めるソフトが入っていると、くらべる意味が無くなる。広告の置き場に手が届くかだけを見る（中身は使わない） */
 const guard=()=>Promise.all(['https://static.doubleclick.net/instream/ad_status.js','https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'].map(u=>fetch(u,{mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'}))).then(()=>'なさそう',()=>'入っているかも');
 const cmpClear=()=>{const p=cm?.pl;if(cm)cm.pl=null;try{p?.destroy?.()}catch{}$('cmpTv').replaceChildren()};
 /* on＝流している間  fin＝いま終わったところ（結果を写すボタンを主役にする）  ask＝流れない訳を聞いているところ */
-const cmpUi=(on,fin=false,ask=false)=>{$('cmpTv').hidden=!on;for(const i of['cmpB','cmpSkip','cmpStop'])$(i).hidden=!on||ask;$('cmpWhy').hidden=!ask;for(const i of['cmpGo','cmpBack'])$(i).hidden=on;$('cmpHow').hidden=on||fin;$('cmp').classList.toggle('fin',fin);$('cmpGo').className=fin?'ghost':'go';$('cmpCopy').className=fin?'go':'ghost';const r=load('kurabe');$('cmpR').hidden=$('cmpCopy').hidden=on||typeof r!=='string';if(typeof r==='string')$('cmpR').textContent=r;$('cmpCopy').textContent='結果を写す'};
+const cmpUi=(on,fin=false,ask=false)=>{$('cmpTv').hidden=!on;for(const i of['cmpB','cmpSkip','cmpStop'])$(i).hidden=!on||ask;$('cmpWhy').hidden=!ask;for(const i of['cmpGo','cmpBack'])$(i).hidden=on;$('cmpHow').hidden=$('cmpX').hidden=on||fin;$('cmp').classList.toggle('fin',fin);$('cmpGo').className=fin?'ghost':'go';$('cmpCopy').className=fin?'go':'ghost';const r=load('kurabe');$('cmpR').hidden=$('cmpCopy').hidden=on||typeof r!=='string';if(typeof r==='string')$('cmpR').textContent=r;$('cmpCopy').textContent='結果を写す'};
 /* 0.1秒ごと：前の画面を片づけてから CMPGAP 秒おいて貼る。ボタンを押せるようにする（切りかわってすぐの押しまちがいと、待ちが足りない「流れない」を防ぐ） */
-const cmpTick=()=>{const c=cm.o[cm.i];if(!c.on&&took(cm.tap)>=CMPGAP){c.on=1;cm.at=performance.now();WAY[c.w][2](c)}
+const cmpTick=()=>{const c=cm.o[cm.i],rest=!!cm.x&&!c.p;$('cmpQ').textContent=`${cm.i+1}本目／${cm.o.length}本${rest&&!c.on?'　さわらずに待ってください':''}`;if(!c.on&&took(cm.tap)>=(rest?CMPREST:CMPGAP)&&!(rest&&navigator.userActivation?.isActive)){c.on=1;cm.at=performance.now();WAY[c.w][2](c)}
 const t=c.on?(performance.now()-cm.at)/1000:-1,left=Math.ceil(CMPWAIT-t);
 for(const b of $('cmpB').children)b.disabled=t<1;$('cmpSkip').disabled=t<CMPWAIT;$('cmpSkip').textContent=c.on&&left>0?`流れない（あと${left}秒で押せます）`:'流れない'};
-const cmpNext=()=>{cmpClear();if(cm.i>=cm.o.length)return cmpEnd();$('cmpQ').textContent=`${cm.i+1}本目／${cm.o.length}本`;cm.tap=performance.now();cmpUi(true);cmpTick()};
+const cmpNext=()=>{cmpClear();if(cm.i>=cm.o.length)return cmpEnd();cm.tap=performance.now();cmpUi(true);cmpTick()};
 const cmpTap=(a,saw)=>{if(!cm)return;const c=cm.o[cm.i];c.a=a;c.t??=took(cm.at);c.saw=saw;cm.i++;
-if(a<0){cm.no[c.w]++;cm.bad++;if(cm.bad>2||cm.no[c.w]>2){cm.stop=true;return cmpEnd()}if(!c.re)cm.o.splice(cm.i,0,{w:c.w?0:1,id:c.id,re:1})}else cm.bad=0;cmpNext()};
-const cmpEnd=()=>{cmpClear();clearInterval(cm.iv);const r=cm.o.slice(0,cm.i),stop=cm.stop;
-if(r.length)save('kurabe',`広告くらべ4　${stamp(Date.now())}　${LANG[L].name}　${dev()}${IOS?'（音なし）':''}　${WAY.map(([t],w)=>{const m=r.filter(c=>c.a>=0&&!c.re&&c.w===w);return`${t}：${m.length}本のうち広告${m.filter(c=>c.a).length}本`}).join('　')}　流れない${r.filter(c=>c.a<0).length}本　広告を止めるソフト：${cm.g}　順：${r.map(c=>`${c.re?'再':''}${WAY[c.w][1]}${c.a<0?'－'+c.saw:c.a?'広':'○'}${c.t}${c.a<0?`［読${c.ld??'なし'}${c.w?'':` 状${c.st??'なし'}`}${c.er==null?'':` 誤${c.er}`}］`:''}`).join(' ')}`);
+if(a<0){cm.no[c.w]++;cm.bad++;if(cm.bad>2||cm.no[c.w]>2){cm.stop=true;return cmpEnd()}if(!c.re)cm.o.splice(cm.i,0,{...c,w:c.w?0:1,re:1,on:0,t:null,ld:null,st:null,er:null})}else cm.bad=0;cmpNext()};
+const cmpEnd=()=>{cmpClear();clearInterval(cm.iv);const r=cm.o.slice(0,cm.i),stop=cm.stop,x=cm.x,n=(w,g,p=false)=>{const m=r.filter(c=>c.a>=0&&!c.re&&c.w===w&&!!c.g===g&&!!c.p===p);return`${m.length}本のうち広告${m.filter(c=>c.a).length}本`};
+if(r.length)save('kurabe',`広告くらべ${x?5:4}　${stamp(Date.now())}　${LANG[L].name}　${dev()}${IOS?'（音なし）':''}　${x?`${[1,2].map(w=>`${WAY[w][0]}：向こうの配信 ${n(w,true)}、うちの配信 ${n(w,false)}`).join('　')}　押してすぐ貼るだけ：うちの配信 ${n(1,false,true)}　向こうの設定：${x}`:WAY.map(([t],w)=>`${t}：${n(w,false)}`).join('　')}　流れない${r.filter(c=>c.a<0).length}本　広告を止めるソフト：${cm.g}　順（かっこは登録者の数、*は提携の印）：${r.map(c=>`${c.re?'再':''}${x?c.g?'向':'う':''}${c.p&&c.w?'押':WAY[c.w][1]}${c.a<0?'－'+c.saw:c.a?'広':'○'}${c.t}(${cm.z[c.id]?.s??'不明'})${c.a<0?`［読${c.ld??'なし'}${c.w?'':` 状${c.st??'なし'}`}${c.er==null?'':` 誤${c.er}`}］`:''}`).join(' ')}`);
 cm=null;cmpUi(false,!!r.length);$('cmpQ').textContent=r.length?`${stop?'流れない物が続いたので、ここで止めました':'おわりです'}。結果を写して、教えてください。`:'';$('cmpGo').textContent=r.length?'もう一度くらべる':'はじめる'};
-const cmpGo=async()=>{const tell=t=>$('cmpQ').textContent=t,n=WAY.length;KEY=load('key')||'';if(!KEY)return tell('先に、乗船口で鍵を入れて、1回乗ってください。');
+const cmpGo=async()=>{const tell=t=>$('cmpQ').textContent=t,n=WAY.length,own=(id,q='?autoplay=1')=>`https://www.youtube.com/embed/${id}${q}`,txt=$('cmpU').value.trim();let x=theirs(txt).map(u=>({g:1,id:new URL(u).pathname.split('/')[2],u}));KEY=load('key')||'';if(!KEY)return tell('先に、乗船口で鍵を入れて、1回乗ってください。');
+if(txt&&!x.length)return tell('貼った文の中に、YouTubeの再生画面の住所がありません。https://www.youtube.com/embed/ で始まる文を写してください。');
 L=document.querySelector('[name=lang]:checked').value;$('cmpGo').disabled=true;tell('今ライブ中の配信をさがしています…');
-try{const safe=guard(),a=mix(await stockUp(false,{calls:0,got:0,fresh:0,pass:0,off:0,old:0,stock:0,log:[]})),sets=Math.min(CMP/n,Math.floor(a.length/n));
-if(sets<1)throw Error('くらべる配信が足りませんでした。少し待ってから、もう一度押してください。');await ytLoad();if($('cmp').hidden)return;
-const me=cm={o:Array.from({length:sets},()=>mix(WAY.map((_,w)=>w))).flat().map(w=>({w,id:a.pop()})),i:0,at:0,tap:0,pl:null,bad:0,no:WAY.map(()=>0),stop:false,g:'？'};safe.then(g=>me.g=g);cm.iv=setInterval(cmpTick,100);cmpNext()}
+try{const safe=guard(),a=mix(await stockUp(false,{calls:0,got:0,fresh:0,pass:0,off:0,old:0,stock:0,log:[]})).filter(id=>!x.some(c=>c.id===id)),ys=Math.max(2,x.length),sets=Math.min(CMP/n,Math.floor(a.length/n));
+if(x.length?a.length<ys+2:sets<1)throw Error('くらべる配信が足りませんでした。少し待ってから、もう一度押してください。');
+let o,z={};if(x.length){z=await sizes(x.map(c=>c.id));x=x.filter(c=>z[c.id]?.live!==false);if(!x.length)throw Error('貼った配信は、もう終わっています。向こうで今流れている物を写してください。');
+/* 前半と後半に分け、同じ配信の2回（貼るだけ・プライバシー強化）を、片方ずつ入れる。うちの配信も、向こうと同じ設定の住所にする */
+const q=new URL(x[0].u).search,two=[...x,...a.splice(0,ys).map(id=>({id,u:own(id,q)}))].map(c=>mix([1,2]).map(w=>({...c,w}))),now=a.splice(0,2).map(id=>({w:1,p:1,id,u:own(id,q)}));
+o=[0,1].flatMap(h=>mix([...two.map(p=>p[h]),now[h]]));/* 1本目は、押してから時間がたっているので「押してすぐ」にしない */if(o[0].p)[o[0],o[1]]=[o[1],o[0]]}else o=Array.from({length:sets},()=>mix(WAY.map((_,w)=>w))).flat().map(w=>{const id=a.pop();return{w,id,u:own(id)}});
+Object.assign(z,await sizes([...new Set(o.filter(c=>!c.g).map(c=>c.id))]));await ytLoad();if($('cmp').hidden)return;
+const me=cm={o,z,x:x.length?new URL(x[0].u).search||'なし':'',i:0,at:0,tap:0,pl:null,bad:0,no:WAY.map(()=>0),stop:false,g:'？'};safe.then(g=>me.g=g);cm.iv=setInterval(cmpTick,100);cmpNext()}
 catch(e){tell(e.message==='Failed to fetch'?'つながりませんでした。電波を確かめてください。':e.message)}finally{$('cmpGo').disabled=false}};
 $('bCmp').onclick=()=>{$('cmpQ').textContent='';cmpUi(false);show('cmp');$('cmpH').focus({preventScroll:true})};
 $('cmpGo').onclick=cmpGo;$('cmpAd').onclick=()=>cmpTap(1);$('cmpNo').onclick=()=>cmpTap(0);$('cmpStop').onclick=()=>cmpEnd();
